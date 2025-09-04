@@ -492,12 +492,10 @@ let galleryImages = [];
 
 async function initializeGallery() {
     // Get all images in gallery folder
-    galleryImages = [
-        'images/gallery/1.jpg',
-        'images/gallery/2.jpg',
-        'images/gallery/3.jpg',
-        'images/gallery/4.avif'
-    ];
+    galleryImages = [];
+    for (let i = 1; i <= 7; i++) {
+        galleryImages.push(`images/gallery/${i}.jpg`);
+    }
     
     console.log('Gallery images loaded:', galleryImages);
     loadCarouselImages();
