@@ -1560,8 +1560,8 @@ textarea.form-field-error,
 .slider-controls {
     position: absolute;
     top: 50%;
-    left: -40px;
-    right: -40px;
+    left: 20px;
+    right: 20px;
     transform: translateY(-50%);
     display: flex;
     justify-content: space-between;
@@ -1575,8 +1575,8 @@ textarea.form-field-error,
     background: rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    width: 60px;
-    height: 60px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     cursor: pointer;
     display: flex;
@@ -1584,16 +1584,16 @@ textarea.form-field-error,
     justify-content: center;
     transition: all 0.3s ease;
     pointer-events: all;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     z-index: 101;
     position: relative;
 }
 
 .slider-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    transform: scale(1.05);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    background: rgba(0, 108, 109, 1);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
 }
 
 .slider-btn svg {
@@ -1646,6 +1646,11 @@ textarea.form-field-error,
         gap: 20px;
     }
     
+    .slider-controls {
+        left: 10px;
+        right: 10px;
+    }
+    
     .slider-btn {
         width: 40px;
         height: 40px;
@@ -1677,6 +1682,11 @@ textarea.form-field-error,
     .card-slider-track {
         gap: 15px;
         padding: 0 15px;
+    }
+    
+    .slider-controls {
+        left: 5px;
+        right: 5px;
     }
 }
 
