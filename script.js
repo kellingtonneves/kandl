@@ -88,7 +88,8 @@ function updateLanguage() {
             } else if (element.tagName === 'OPTION') {
                 element.textContent = text;
             } else {
-                element.textContent = text;
+                // Use innerHTML for elements that might contain HTML tags like <br>
+                element.innerHTML = text;
             }
         }
     });
@@ -234,7 +235,14 @@ function moveCheckbox() {
     
     // Show funny message
     const message = funMessages[currentLanguage][dodgeCount] || funMessages[currentLanguage][funMessages[currentLanguage].length - 1];
-    document.getElementById('funMessage').textContent = message;
+    const messageElement = document.getElementById('funMessage');
+    if (messageElement) {
+        messageElement.textContent = message;
+        messageElement.style.display = 'flex';
+        console.log('Showing message:', message);
+    } else {
+        console.error('funMessage element not found');
+    }
     
     dodgeCount++;
 }
@@ -260,7 +268,12 @@ function handleNoCheck(event) {
     if (dodgeCount >= 5) {
         // On 6th click, allow the checkbox to be checked and show final message
         const message = funMessages[currentLanguage][funMessages[currentLanguage].length - 1];
-        document.getElementById('funMessage').textContent = message;
+        const messageElement = document.getElementById('funMessage');
+        if (messageElement) {
+            messageElement.textContent = message;
+            messageElement.style.display = 'flex';
+            console.log('Showing final message:', message);
+        }
         
         // Return to original position
         const noOption = document.getElementById('noOption');
@@ -282,7 +295,7 @@ function handleNoCheck(event) {
             // Show Not Going form instead
             document.getElementById('notGoingForm').style.display = 'block';
             updateNotGoingFormPlaceholders();
-        }, 3000); // Wait 3 seconds
+        }, 2000); // Wait 2 seconds
         
         dodgeCount++;
         return true; // Allow checkbox to be checked
@@ -392,16 +405,6 @@ function handleYesClick() {
     
     // Add confetti effect
     createConfetti();
-}
-
-function handleNoClick() {
-    // This should never actually execute because the button dodges!
-    const sadMessages = {
-        en: "Wait... how did you even click that? ✨",
-        pt: "Espera... como você conseguiu clicar nisso? ✨"
-    };
-    
-    document.getElementById('funMessage').textContent = sadMessages[currentLanguage];
 }
 
 function dodgeButton() {
@@ -535,6 +538,9 @@ function loadCarouselImages() {
     
     // Update initial position
     updateCardSlider();
+    
+    // Add touch/swipe functionality
+    addTouchSupport(track);
 }
 
 function moveCardSlider(direction) {
@@ -583,6 +589,363 @@ function updateCardSlider() {
         img.src = galleryImages[imageIndex];
         img.alt = `Wedding Photo ${imageIndex + 1}`;
     }
+}
+
+// Touch/Swipe Support for Gallery
+function addTouchSupport(element) {
+    let startX = 0;
+    let startY = 0;
+    let endX = 0;
+    let endY = 0;
+    let isScrolling = false;
+    
+    element.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isScrolling = false;
+    }, { passive: true });
+    
+    element.addEventListener('touchmove', function(e) {
+        if (!startX || !startY) return;
+        
+        endX = e.touches[0].clientX;
+        endY = e.touches[0].clientY;
+        
+        const diffX = Math.abs(startX - endX);
+        const diffY = Math.abs(startY - endY);
+        
+        // Determine if user is scrolling vertically
+        if (diffY > diffX && diffY > 10) {
+            isScrolling = true;
+        }
+        
+        // Prevent default only for horizontal swipes
+        if (!isScrolling && diffX > 10) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    
+    element.addEventListener('touchend', function(e) {
+        if (!startX || !startY || isScrolling) return;
+        
+        const diffX = startX - endX;
+        const diffY = Math.abs(startY - endY);
+        
+        // Only trigger swipe if horizontal movement is greater than vertical
+        if (Math.abs(diffX) > diffY && Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+                // Swiped left - go to next
+                moveCardSlider(1);
+            } else {
+                // Swiped right - go to previous
+                moveCardSlider(-1);
+            }
+        }
+        
+        // Reset values
+        startX = 0;
+        startY = 0;
+        endX = 0;
+        endY = 0;
+        isScrolling = false;
+    }, { passive: true });
+}
+
+// Add to Calendar functionality
+function addToCalendar() {
+    const eventDetails = {
+        title: currentLanguage === 'en' ? 'Kellington & Laura Wedding Weekend' : 'Fim de Semana do Casamento Kellington & Laura',
+        description: currentLanguage === 'en' 
+            ? 'Join us for a beautiful wedding weekend celebration at our Airbnb retreat in Seminole, FL!'
+            : 'Junte-se a nós para um lindo fim de semana de celebração de casamento em nosso retiro Airbnb em Seminole, FL!',
+        location: '9551 90th Ave, Seminole, FL 33777',
+        startDate: '2026-04-24T16:00:00',
+        endDate: '2026-04-27T10:00:00'
+    };
+    
+    // Detect device/platform
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+    const isMobile = isIOS || isAndroid;
+    
+    if (isIOS) {
+        // iOS - use webcal protocol or fallback to Google Calendar
+        const icsContent = generateICSContent(eventDetails);
+        const blob = new Blob([icsContent], { type: 'text/calendar' });
+        const url = URL.createObjectURL(blob);
+        
+        // Try to open with native calendar app
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'wedding.ics';
+        link.click();
+        
+        // Cleanup
+        setTimeout(() => URL.revokeObjectURL(url), 100);
+        
+    } else if (isAndroid) {
+        // Android - use Google Calendar web interface
+        openGoogleCalendar(eventDetails);
+        
+    } else {
+        // Desktop - show options modal
+        showCalendarOptions(eventDetails);
+    }
+}
+
+function generateICSContent(event) {
+    const startDate = new Date(event.startDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const endDate = new Date(event.endDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    
+    return `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Wedding//Wedding Event//EN
+BEGIN:VEVENT
+UID:wedding-${Date.now()}@wedding.com
+DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z
+DTSTART:${startDate}
+DTEND:${endDate}
+SUMMARY:${event.title}
+DESCRIPTION:${event.description}
+LOCATION:${event.location}
+END:VEVENT
+END:VCALENDAR`;
+}
+
+function openGoogleCalendar(event) {
+    const startDate = new Date(event.startDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const endDate = new Date(event.endDate).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    
+    const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${startDate}/${endDate}&details=${encodeURIComponent(event.description)}&location=${encodeURIComponent(event.location)}`;
+    
+    window.open(googleUrl, '_blank');
+}
+
+function showCalendarOptions(event) {
+    const modal = document.createElement('div');
+    modal.className = 'calendar-modal';
+    modal.innerHTML = `
+        <div class="calendar-modal-content">
+            <h3 data-en="Add to Calendar" data-pt="Adicionar ao Calendário">Add to Calendar</h3>
+            <div class="calendar-options">
+                <button onclick="openGoogleCalendar(${JSON.stringify(event).replace(/"/g, '&quot;')}); closeCalendarModal()" class="calendar-option-btn">
+                    <span>Google Calendar</span>
+                </button>
+                <button onclick="downloadICS(${JSON.stringify(event).replace(/"/g, '&quot;')}); closeCalendarModal()" class="calendar-option-btn">
+                    <span data-en="Download .ics file" data-pt="Baixar arquivo .ics">Download .ics file</span>
+                </button>
+                <button onclick="openOutlookWeb(${JSON.stringify(event).replace(/"/g, '&quot;')}); closeCalendarModal()" class="calendar-option-btn">
+                    <span>Outlook Web</span>
+                </button>
+            </div>
+            <button onclick="closeCalendarModal()" class="calendar-close-btn" data-en="Close" data-pt="Fechar">Close</button>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    updateLanguage(); // Update the modal text with current language
+}
+
+function downloadICS(event) {
+    const icsContent = generateICSContent(event);
+    const blob = new Blob([icsContent], { type: 'text/calendar' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'wedding.ics';
+    link.click();
+    
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+}
+
+function openOutlookWeb(event) {
+    const startDate = new Date(event.startDate).toISOString();
+    const endDate = new Date(event.endDate).toISOString();
+    
+    const outlookUrl = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(event.title)}&startdt=${startDate}&enddt=${endDate}&body=${encodeURIComponent(event.description)}&location=${encodeURIComponent(event.location)}`;
+    
+    window.open(outlookUrl, '_blank');
+}
+
+function closeCalendarModal() {
+    const modal = document.querySelector('.calendar-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Navigation functionality
+function openNavigation() {
+    const address = '9551 90th Ave, Seminole, FL 33777';
+    const encodedAddress = encodeURIComponent(address);
+    
+    // Detect device/platform
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+    const isMobile = isIOS || isAndroid;
+    
+    if (isIOS) {
+        // iOS - try Apple Maps first, fallback to Google Maps
+        const appleMapsUrl = `maps://maps.apple.com/?q=${encodedAddress}`;
+        const googleMapsUrl = `https://maps.google.com/maps?q=${encodedAddress}`;
+        
+        // Try to open Apple Maps
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = appleMapsUrl;
+        document.body.appendChild(iframe);
+        
+        // Fallback to Google Maps after a short delay
+        setTimeout(() => {
+            document.body.removeChild(iframe);
+            window.open(googleMapsUrl, '_blank');
+        }, 1000);
+        
+    } else if (isAndroid) {
+        // Android - use Google Maps intent or web fallback
+        const googleMapsIntent = `intent://maps.google.com/maps?q=${encodedAddress}#Intent;scheme=https;package=com.google.android.apps.maps;end`;
+        const googleMapsWeb = `https://maps.google.com/maps?q=${encodedAddress}`;
+        
+        try {
+            window.location.href = googleMapsIntent;
+        } catch (e) {
+            window.open(googleMapsWeb, '_blank');
+        }
+        
+    } else {
+        // Desktop - show navigation options modal
+        showNavigationOptions(address);
+    }
+}
+
+function showNavigationOptions(address) {
+    const encodedAddress = encodeURIComponent(address);
+    
+    const modal = document.createElement('div');
+    modal.className = 'navigation-modal';
+    modal.innerHTML = `
+        <div class="navigation-modal-content">
+            <h3 data-en="Get Directions" data-pt="Obter Direções">Get Directions</h3>
+            <p class="address-display">${address}</p>
+            <div class="navigation-options">
+                <button onclick="openGoogleMaps('${encodedAddress}'); closeNavigationModal()" class="navigation-option-btn">
+                    <span>Google Maps</span>
+                </button>
+                <button onclick="openAppleMaps('${encodedAddress}'); closeNavigationModal()" class="navigation-option-btn">
+                    <span>Apple Maps</span>
+                </button>
+                <button onclick="openWaze('${encodedAddress}'); closeNavigationModal()" class="navigation-option-btn">
+                    <span>Waze</span>
+                </button>
+                <button onclick="copyAddress('${address}'); closeNavigationModal()" class="navigation-option-btn">
+                    <span data-en="Copy Address" data-pt="Copiar Endereço">Copy Address</span>
+                </button>
+            </div>
+            <button onclick="closeNavigationModal()" class="navigation-close-btn" data-en="Close" data-pt="Fechar">Close</button>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    updateLanguage(); // Update the modal text with current language
+}
+
+function openGoogleMaps(encodedAddress) {
+    window.open(`https://maps.google.com/maps?q=${encodedAddress}`, '_blank');
+}
+
+function openAppleMaps(encodedAddress) {
+    window.open(`https://maps.apple.com/?q=${encodedAddress}`, '_blank');
+}
+
+function openWaze(encodedAddress) {
+    window.open(`https://waze.com/ul?q=${encodedAddress}`, '_blank');
+}
+
+function copyAddress(address) {
+    navigator.clipboard.writeText(address).then(() => {
+        // Show temporary success message
+        const successMsg = document.createElement('div');
+        successMsg.className = 'copy-success';
+        successMsg.textContent = currentLanguage === 'en' ? 'Address copied!' : 'Endereço copiado!';
+        document.body.appendChild(successMsg);
+        
+        setTimeout(() => {
+            if (document.body.contains(successMsg)) {
+                document.body.removeChild(successMsg);
+            }
+        }, 2000);
+    }).catch(() => {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = address;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        const successMsg = document.createElement('div');
+        successMsg.className = 'copy-success';
+        successMsg.textContent = currentLanguage === 'en' ? 'Address copied!' : 'Endereço copiado!';
+        document.body.appendChild(successMsg);
+        
+        setTimeout(() => {
+            if (document.body.contains(successMsg)) {
+                document.body.removeChild(successMsg);
+            }
+        }, 2000);
+    });
+}
+
+function closeNavigationModal() {
+    const modal = document.querySelector('.navigation-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Scroll to Accommodation section
+function scrollToAccommodation() {
+    const accommodationSection = document.getElementById('accommodation');
+    if (accommodationSection) {
+        accommodationSection.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+}
+
+// Toggle collapsible sections in Airbnb
+function toggleSection(header) {
+    const section = header.parentElement;
+    const content = section.querySelector('.section-content');
+    const icon = header.querySelector('.toggle-icon svg');
+    
+    if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+        // Collapse
+        content.style.maxHeight = '0px';
+        icon.style.transform = 'rotate(0deg)';
+        content.classList.remove('expanded');
+    } else {
+        // Expand
+        content.style.maxHeight = content.scrollHeight + 'px';
+        icon.style.transform = 'rotate(180deg)';
+        content.classList.add('expanded');
+    }
+}
+
+// Initialize collapsible sections
+function initializeCollapsibleSections() {
+    const collapsibleSections = document.querySelectorAll('.airbnb-section.collapsible');
+    collapsibleSections.forEach(section => {
+        const content = section.querySelector('.section-content');
+        const icon = section.querySelector('.toggle-icon svg');
+        
+        // Start collapsed
+        content.style.maxHeight = '0px';
+        icon.style.transform = 'rotate(0deg)';
+        content.classList.remove('expanded');
+    });
 }
 
 function updateCarousel() {
@@ -653,6 +1016,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add floating hearts animation
     //createFloatingHearts();
     
+    // Add click sound to buttons (optional)
+    // addClickSounds();
+    
+    // Initialize collapsible sections
+    initializeCollapsibleSections();
+    
     // Initialize gallery lightbox
     initializeGallery();
     
@@ -716,6 +1085,180 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('scroll', requestTick, { passive: true });
 });
 
+// Form Validation Functions
+function validateFormWithTooltips(form) {
+    // Get all required fields
+    const guestNames = form.querySelector('#guestNames');
+    const partySize = form.querySelector('#partySize');
+    const accommodation = form.querySelector('#accommodation');
+    
+    let isValid = true;
+    
+    // Clear existing tooltips and errors
+    clearFormTooltips();
+    
+    // Validate guest names
+    if (guestNames && (!guestNames.value || !guestNames.value.trim())) {
+        console.log('Guest names is empty, showing tooltip');
+        showFieldTooltip(guestNames);
+        guestNames.classList.add('form-field-error');
+        console.log('Added form-field-error class to guestNames');
+        isValid = false;
+    } else if (guestNames) {
+        guestNames.classList.remove('form-field-error');
+    }
+    
+    // Validate party size
+    if (partySize && (!partySize.value || partySize.value === '')) {
+        console.log('Party size is empty, showing tooltip');
+        showFieldTooltip(partySize);
+        partySize.classList.add('form-field-error');
+        console.log('Added form-field-error class to partySize');
+        isValid = false;
+    } else if (partySize) {
+        partySize.classList.remove('form-field-error');
+    }
+    
+    // Validate accommodation
+    if (accommodation && (!accommodation.value || accommodation.value === '')) {
+        console.log('Accommodation is empty, showing tooltip');
+        showFieldTooltip(accommodation);
+        accommodation.classList.add('form-field-error');
+        console.log('Added form-field-error class to accommodation');
+        isValid = false;
+    } else if (accommodation) {
+        accommodation.classList.remove('form-field-error');
+    }
+    
+    return isValid;
+}
+
+function showFieldTooltip(field) {
+    // Create tooltip element
+    const tooltip = document.createElement('div');
+    tooltip.className = 'form-tooltip';
+    tooltip.style.cssText = `
+        position: absolute !important;
+        z-index: 10000 !important;
+        bottom: calc(100% + 10px) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        pointer-events: none !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    `;
+    
+    const tooltipContent = document.createElement('div');
+    tooltipContent.className = 'tooltip-content';
+    tooltipContent.style.cssText = `
+        background-color: #ffffff !important;
+        color: #333 !important;
+        text-align: left !important;
+        border-radius: 8px !important;
+        padding: 12px 16px !important;
+        width: 240px !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+        border: 1px solid #e0e0e0 !important;
+        font-size: 0.9rem !important;
+        line-height: 1.4 !important;
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    `;
+    
+    // Add warning icon and text
+    tooltipContent.innerHTML = `
+        <span style="
+            display: inline-block !important;
+            width: 20px !important;
+            height: 20px !important;
+            margin-right: 8px !important;
+            background-color: #ff6b35 !important;
+            border-radius: 4px !important;
+            color: white !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            text-align: center !important;
+            line-height: 20px !important;
+            vertical-align: middle !important;
+        ">!</span>
+        ${currentLanguage === 'en' ? 'Please fill out this field.' : 'Por favor, preencha este campo.'}
+    `;
+    
+    // Add arrow
+    const arrow = document.createElement('div');
+    arrow.style.cssText = `
+        position: absolute !important;
+        top: 100% !important;
+        left: 50% !important;
+        margin-left: -8px !important;
+        border-width: 8px !important;
+        border-style: solid !important;
+        border-color: #ffffff transparent transparent transparent !important;
+    `;
+    tooltipContent.appendChild(arrow);
+    tooltip.appendChild(tooltipContent);
+    
+    // Ensure parent has relative positioning and append tooltip
+    const parent = field.parentNode;
+    parent.style.position = 'relative';
+    parent.appendChild(tooltip);
+    
+    // Auto-hide tooltip after 4 seconds
+    setTimeout(() => {
+        if (tooltip && tooltip.parentNode) {
+            tooltip.parentNode.removeChild(tooltip);
+        }
+    }, 4000);
+    
+    // Hide tooltip when field is focused or changed
+    const hideTooltip = () => {
+        if (tooltip && tooltip.parentNode) {
+            tooltip.parentNode.removeChild(tooltip);
+        }
+        field.removeEventListener('focus', hideTooltip);
+        field.removeEventListener('input', hideTooltip);
+        field.removeEventListener('change', hideTooltip);
+    };
+    
+    field.addEventListener('focus', hideTooltip);
+    field.addEventListener('input', hideTooltip);
+    field.addEventListener('change', hideTooltip);
+}
+
+function clearFormTooltips() {
+    const tooltips = document.querySelectorAll('.form-tooltip');
+    tooltips.forEach(tooltip => {
+        if (tooltip.parentNode) {
+            tooltip.parentNode.removeChild(tooltip);
+        }
+    });
+    
+    const errorFields = document.querySelectorAll('.form-field-error');
+    errorFields.forEach(field => {
+        field.classList.remove('form-field-error');
+    });
+}
+
+// Thank you message function
+function showThankYouMessage(message) {
+    const funMessage = document.getElementById('funMessage');
+    if (funMessage) {
+        funMessage.innerHTML = `
+            <div style="text-align: center; padding: 40px; background: rgba(255, 255, 255, 0.1); border-radius: 20px; backdrop-filter: blur(10px); margin: 20px 0;">
+                <h3 style="font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: white; margin-bottom: 20px;">
+                    ${currentLanguage === 'en' ? 'Thank You!' : 'Obrigado!'}
+                </h3>
+                <p style="color: white; font-size: 1.2rem; line-height: 1.6;">
+                    ${message}
+                </p>
+            </div>
+        `;
+        funMessage.style.display = 'block';
+    }
+}
+
 // RSVP Form Functions
 function initializeRSVPForm() {
     const form = document.getElementById('rsvpFormData');
@@ -733,6 +1276,12 @@ async function handleRSVPSubmission(event) {
     event.preventDefault();
     
     const form = event.target;
+    
+    // Validate required fields with tooltips
+    if (!validateFormWithTooltips(form)) {
+        return;
+    }
+    
     const submitBtn = form.querySelector('.rsvp-submit-btn');
     const originalText = submitBtn.textContent;
     
@@ -746,6 +1295,7 @@ async function handleRSVPSubmission(event) {
             guestNames: formData.get('guestNames'),
             partySize: formData.get('partySize'),
             foodPreferences: formData.get('foodPreferences'),
+            accommodation: formData.get('accommodation'),
             additionalNotes: formData.get('additionalNotes'),
             attending: 'yes'
         };
@@ -766,21 +1316,12 @@ async function handleRSVPSubmission(event) {
                 ? "🎉 RSVP submitted successfully! We can't wait to celebrate with you!"
                 : "🎉 RSVP enviado com sucesso! Mal podemos esperar para celebrar com você!";
             
-            // Replace form with success message
-            const formContainer = document.getElementById('rsvpForm');
-            formContainer.innerHTML = `
-                <div style="text-align: center; padding: 40px;">
-                    <h3 style="font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: white; margin-bottom: 20px;">
-                        ${currentLanguage === 'en' ? 'Thank You!' : 'Obrigado!'}
-                    </h3>
-                    <p style="color: white; font-size: 1.2rem; line-height: 1.6;">
-                        ${successMessage}
-                    </p>
-                </div>
-            `;
-            
             // Show confetti
             createConfetti();
+            
+            // Close the form and show thank you message in the main area
+            closeRSVPForm();
+            showThankYouMessage(successMessage);
             
         } else {
             throw new Error(result.message || 'Submission failed');
@@ -807,6 +1348,11 @@ async function handleNotGoingSubmission(event) {
     event.preventDefault();
     
     const form = event.target;
+    
+    // Validate required fields with tooltips
+    if (!validateFormWithTooltips(form)) {
+        return;
+    }
     const submitBtn = form.querySelector('.rsvp-submit-btn');
     const originalText = submitBtn.textContent;
     
@@ -837,24 +1383,12 @@ async function handleNotGoingSubmission(event) {
         if (result.success) {
             // Show success message
             const successMessage = currentLanguage === 'en' 
-                ? "💙 Thank you for letting us know! We'll miss you but understand completely."
-                : "💙 Obrigado por nos avisar! Sentiremos sua falta, mas entendemos completamente.";
+                ? "💙 Thank you for letting us know! We'll miss you but understand completely. We still love you! ❤️"
+                : "💙 Obrigado por nos avisar! Sentiremos sua falta, mas entendemos completamente. Ainda te amamos! ❤️";
             
-            // Replace form with success message
-            const formContainer = document.getElementById('notGoingForm');
-            formContainer.innerHTML = `
-                <div style="text-align: center; padding: 40px;">
-                    <h3 style="font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: white; margin-bottom: 20px;">
-                        ${currentLanguage === 'en' ? 'Thank You!' : 'Obrigado!'}
-                    </h3>
-                    <p style="color: white; font-size: 1.2rem; line-height: 1.6;">
-                        ${successMessage}
-                    </p>
-                    <p style="color: white; font-size: 1rem; margin-top: 20px;">
-                        ${currentLanguage === 'en' ? 'We still love you! ❤️' : 'Ainda te amamos! ❤️'}
-                    </p>
-                </div>
-            `;
+            // Close the form and show thank you message in the main area
+            closeNotGoingForm();
+            showThankYouMessage(successMessage);
             
         } else {
             throw new Error(result.message || 'Submission failed');
@@ -880,6 +1414,14 @@ async function handleNotGoingSubmission(event) {
 // Admin Panel Functions
 function handleLogoClick() {
     logoClickCount++;
+    
+    // Navigate to home on first click
+    if (logoClickCount === 1) {
+        document.getElementById('home').scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
     
     // Reset counter after 3 seconds of no clicks
     clearTimeout(logoClickTimeout);
@@ -1015,6 +1557,11 @@ function closeRSVPForm() {
     const yesOption = document.querySelector('.checkbox-option:not(.moving-option)');
     if (yesOption) {
         yesOption.style.cssText = '';
+        yesOption.style.position = 'static';
+        yesOption.style.left = 'auto';
+        yesOption.style.top = 'auto';
+        yesOption.style.transform = 'none';
+        yesOption.style.margin = '0 auto';
     }
     
     // Clear fun message
@@ -1231,16 +1778,29 @@ async function submitSongRequest() {
     const nameInput = document.getElementById('guestName');
     const song = songInput.value.trim();
     const guestName = nameInput.value.trim();
-        
+    
+    // Clear previous tooltips and errors
+    clearFormTooltips();
+    
+    let hasErrors = false;
+    
     if (!guestName) {
-        showMusicMessage('⚠️ Please enter your name!', 'error');
-        nameInput.focus();
-        return;
+        showFieldTooltip(nameInput);
+        nameInput.classList.add('form-field-error');
+        hasErrors = true;
+    } else {
+        nameInput.classList.remove('form-field-error');
     }
     
     if (!song) {
-        showMusicMessage('⚠️ Please enter a song name!', 'error');
-        songInput.focus();
+        showFieldTooltip(songInput);
+        songInput.classList.add('form-field-error');
+        hasErrors = true;
+    } else {
+        songInput.classList.remove('form-field-error');
+    }
+    
+    if (hasErrors) {
         return;
     }
         

@@ -468,6 +468,236 @@ section {
     transform: translateY(-5px);
 }
 
+.calendar-card {
+    cursor: pointer;
+    position: relative;
+}
+
+.calendar-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.calendar-hint {
+    margin-top: 15px;
+    opacity: 0.7;
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    font-style: italic;
+    transition: opacity 0.3s ease;
+}
+
+.calendar-card:hover .calendar-hint {
+    opacity: 1;
+}
+
+.navigation-card {
+    cursor: pointer;
+    position: relative;
+}
+
+.navigation-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.navigation-hint {
+    margin-top: 15px;
+    opacity: 0.7;
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    font-style: italic;
+    transition: opacity 0.3s ease;
+}
+
+.navigation-card:hover .navigation-hint {
+    opacity: 1;
+}
+
+.accommodation-card {
+    cursor: pointer;
+    position: relative;
+}
+
+.accommodation-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.accommodation-hint {
+    margin-top: 15px;
+    opacity: 0.7;
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    font-style: italic;
+    transition: opacity 0.3s ease;
+}
+
+.accommodation-card:hover .accommodation-hint {
+    opacity: 1;
+}
+
+/* Calendar Modal */
+.calendar-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.calendar-modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.calendar-modal-content h3 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2rem;
+    color: var(--primary-teal);
+    margin-bottom: 30px;
+}
+
+.calendar-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.calendar-option-btn {
+    background: var(--sage-green);
+    color: white;
+    border: none;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.calendar-option-btn:hover {
+    background: var(--primary-teal);
+    transform: translateY(-2px);
+}
+
+.calendar-close-btn {
+    background: transparent;
+    color: var(--warm-gray);
+    border: 1px solid var(--warm-gray);
+    padding: 10px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.calendar-close-btn:hover {
+    background: var(--warm-gray);
+    color: white;
+}
+
+/* Navigation Modal */
+.navigation-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.navigation-modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.navigation-modal-content h3 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2rem;
+    color: var(--primary-teal);
+    margin-bottom: 20px;
+}
+
+.address-display {
+    background: var(--light-gray);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    font-weight: 500;
+    color: var(--warm-gray);
+}
+
+.navigation-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.navigation-option-btn {
+    background: var(--sage-green);
+    color: white;
+    border: none;
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.navigation-option-btn:hover {
+    background: var(--primary-teal);
+    transform: translateY(-2px);
+}
+
+.navigation-close-btn {
+    background: transparent;
+    color: var(--warm-gray);
+    border: 1px solid var(--warm-gray);
+    padding: 10px 30px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.navigation-close-btn:hover {
+    background: var(--warm-gray);
+    color: white;
+}
+
+.copy-success {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--sage-green);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    font-weight: 500;
+    z-index: 1001;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
 .detail-icon {
     width: 60px;
     height: 60px;
@@ -760,10 +990,346 @@ section {
     }
 }
 
-/* Rules Section */
-.rules-section {
+/* Airbnb Section */
+.accommodation-section {
     background: var(--sage-green);
     padding: 100px 0;
+}
+
+.airbnb-info {
+    margin-bottom: 80px;
+}
+
+.airbnb-section {
+    margin-bottom: 20px;
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
+
+.airbnb-section.collapsible .subsection-header {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.airbnb-section.collapsible .subsection-header:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.toggle-icon {
+    width: 24px;
+    height: 24px;
+    color: white;
+    transition: transform 0.3s ease;
+}
+
+.toggle-icon svg {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.section-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.airbnb-section.collapsible .section-content.expanded {
+    max-height: none;
+}
+
+.section-content-container {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.rules-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 20px 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Form Validation Tooltip */
+.form-tooltip {
+    position: absolute !important;
+    z-index: 10000 !important;
+    bottom: calc(100% + 10px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    pointer-events: none !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.form-tooltip .tooltip-content {
+    background-color: #ffffff;
+    color: #333;
+    text-align: left;
+    border-radius: 8px;
+    padding: 12px 16px;
+    width: 240px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e0e0e0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Removed duplicate warning icon from CSS - now handled in JS */
+
+.form-tooltip .tooltip-content::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -8px;
+    border-width: 8px;
+    border-style: solid;
+    border-color: #ffffff transparent transparent transparent;
+}
+
+.form-tooltip.show {
+    animation: tooltipFadeIn 0.3s ease-in-out;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.form-field-error,
+input.form-field-error,
+select.form-field-error,
+textarea.form-field-error,
+.rsvp-form input.form-field-error,
+.rsvp-form select.form-field-error,
+.rsvp-form textarea.form-field-error {
+    border: 2px solid #ff6b35 !important;
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1) !important;
+    background-color: rgba(255, 107, 53, 0.05) !important;
+}
+
+.section-emoji-title {
+    font-size: 2rem;
+    color: white;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.section-emoji-title span {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+}
+
+.section-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.section-highlight {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-style: italic;
+}
+
+.sleeping-options {
+    margin-top: 25px;
+}
+
+.sleeping-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.sleeping-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    padding-left: 20px;
+    position: relative;
+}
+
+.sleeping-list {
+    list-style-type: disc;
+    padding-left: 20px;
+}
+
+.sleeping-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    padding-left: 0;
+    position: static;
+}
+
+.sleeping-list li:before {
+    display: none;
+}
+
+.onsite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 25px;
+}
+
+.onsite-category {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.category-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 20px;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.amenity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.amenity-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    padding-left: 20px;
+    position: relative;
+}
+
+.amenity-list {
+    list-style-type: disc;
+    padding-left: 20px;
+}
+
+.amenity-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    padding-left: 0;
+    position: static;
+}
+
+.amenity-list li:before {
+    display: none;
+}
+
+.nearby-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.nearby-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    position: relative;
+    padding-left: 45px;
+}
+
+.nearby-list {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin: 20px 0;
+    display: block;
+}
+
+.nearby-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    padding: 10px 0;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    position: static;
+}
+
+.nearby-list li:before {
+    display: none;
+}
+
+.airbnb-rules {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 40px;
+    margin-top: 60px;
+}
+
+.airbnb-rules h3 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    color: white;
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 .rules-content {
@@ -1433,6 +1999,13 @@ section {
     align-items: center;
     cursor: pointer;
     transition: all 0.3s ease;
+    position: relative;
+}
+
+.checkbox-option:not(.moving-option) {
+    position: static;
+    width: max-content;
+    margin: 0 auto;
 }
 
 .moving-option {
