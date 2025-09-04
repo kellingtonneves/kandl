@@ -488,71 +488,56 @@ let currentSlide = 0;
 let galleryImages = [];
 
 async function initializeGallery() {
-    // Get current images in gallery folder
+    // Get all images in gallery folder
     galleryImages = [
         'images/gallery/1.jpg',
-        'images/gallery/2.jpg'
+        'images/gallery/2.jpg',
+        'images/gallery/3.jpg',
+        'images/gallery/4.avif'
     ];
-    
-    // Verify images exist and filter out any that don't
-    const validImages = [];
-    for (const imagePath of galleryImages) {
-        try {
-            const response = await fetch(imagePath, { method: 'HEAD' });
-            if (response.ok) {
-                validImages.push(imagePath);
-            }
-        } catch (error) {
-            console.log(`Image not found: ${imagePath}`);
-        }
-    }
-    
-    galleryImages = validImages;
-    
-    // If no images found, use fallback
-    if (galleryImages.length === 0) {
-        galleryImages = [
-            'images/gallery/1.jpg',
-            'images/gallery/2.jpg'
-        ];
-    }
     
     console.log('Gallery images loaded:', galleryImages);
     loadCarouselImages();
 }
 
 function loadCarouselImages() {
-    const track = document.getElementById('carouselTrack');
-    const indicators = document.getElementById('carouselIndicators');
+    const track = document.getElementById('cardSliderTrack');
+    
+    if (!track) return;
     
     // Clear existing content
     track.innerHTML = '';
-    indicators.innerHTML = '';
     
-    // Create slides
-    galleryImages.forEach((imageSrc, index) => {
-        // Create slide
-        const slide = document.createElement('div');
-        slide.className = 'carousel-slide';
+    // Always show 3 cards: prev, current, next
+    for (let i = 0; i < 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.id = `card-${i}`;
         
         const img = document.createElement('img');
-        img.src = imageSrc;
-        img.alt = `Gallery Image ${index + 1}`;
         img.loading = 'lazy';
-        img.addEventListener('click', () => openLightbox(imageSrc, img.alt));
         
-        slide.appendChild(img);
-        track.appendChild(slide);
+        card.appendChild(img);
         
-        // Create indicator
-        const indicator = document.createElement('div');
-        indicator.className = `indicator ${index === 0 ? 'active' : ''}`;
-        indicator.addEventListener('click', () => goToSlide(index));
-        indicators.appendChild(indicator);
-    });
+        // Add click handler for navigation
+        if (i === 0) {
+            card.addEventListener('click', () => moveCardSlider(-1));
+        } else if (i === 2) {
+            card.addEventListener('click', () => moveCardSlider(1));
+        } else {
+            card.addEventListener('click', () => openLightbox(img.src, img.alt));
+        }
+        
+        track.appendChild(card);
+    }
+    
+    // Indicators removed - no longer needed
+    
+    // Update initial position
+    updateCardSlider();
 }
 
-function moveCarousel(direction) {
+function moveCardSlider(direction) {
     currentSlide += direction;
     
     if (currentSlide >= galleryImages.length) {
@@ -561,17 +546,50 @@ function moveCarousel(direction) {
         currentSlide = galleryImages.length - 1;
     }
     
-    updateCarousel();
+    updateCardSlider();
 }
 
-function goToSlide(index) {
+function goToCardSlide(index) {
     currentSlide = index;
-    updateCarousel();
+    updateCardSlider();
+}
+
+function updateCardSlider() {
+    console.log('Updating card slider - currentSlide:', currentSlide, 'total images:', galleryImages.length);
+    
+    // Update the 3 visible cards
+    for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`card-${i}`);
+        if (!card) continue;
+        
+        const img = card.querySelector('img');
+        let imageIndex;
+        
+        if (i === 0) {
+            // Previous image
+            imageIndex = currentSlide === 0 ? galleryImages.length - 1 : currentSlide - 1;
+            card.className = 'photo-card side';
+        } else if (i === 1) {
+            // Current image (center)
+            imageIndex = currentSlide;
+            card.className = 'photo-card center';
+        } else {
+            // Next image
+            imageIndex = currentSlide === galleryImages.length - 1 ? 0 : currentSlide + 1;
+            card.className = 'photo-card side';
+        }
+        
+        console.log(`Card ${i}: imageIndex ${imageIndex}, src: ${galleryImages[imageIndex]}`);
+        img.src = galleryImages[imageIndex];
+        img.alt = `Wedding Photo ${imageIndex + 1}`;
+    }
 }
 
 function updateCarousel() {
     const track = document.getElementById('carouselTrack');
     const indicators = document.querySelectorAll('.indicator');
+    
+    if (!track) return;
     
     // Move track
     track.style.transform = `translateX(-${currentSlide * 100}%)`;
@@ -993,6 +1011,12 @@ function closeRSVPForm() {
         noOption.style.transform = 'translateX(-50%)';
     }
     
+    // Reset yes option position (remove any inline styles that might have been applied)
+    const yesOption = document.querySelector('.checkbox-option:not(.moving-option)');
+    if (yesOption) {
+        yesOption.style.cssText = '';
+    }
+    
     // Clear fun message
     document.getElementById('funMessage').textContent = '';
 }
@@ -1204,10 +1228,19 @@ function escapeHtml(text) {
 
 async function submitSongRequest() {
     const songInput = document.getElementById('songRequest');
+    const nameInput = document.getElementById('guestName');
     const song = songInput.value.trim();
+    const guestName = nameInput.value.trim();
         
+    if (!guestName) {
+        showMusicMessage('⚠️ Please enter your name!', 'error');
+        nameInput.focus();
+        return;
+    }
+    
     if (!song) {
-        showMusicMessage('Please enter a song name!', 'error');
+        showMusicMessage('⚠️ Please enter a song name!', 'error');
+        songInput.focus();
         return;
     }
         
@@ -1219,7 +1252,7 @@ async function submitSongRequest() {
             },
             body: JSON.stringify({
                 songName: song,
-                guestName: 'Anonymous', // Could be enhanced to collect guest name
+                guestName: guestName,
                 timestamp: new Date().toISOString()
             })
         });
@@ -1233,7 +1266,8 @@ async function submitSongRequest() {
                     : 'Obrigado! Sua música foi adicionada à nossa lista! 🎵', 
                 'success'
             );
-            songInput.value = ''; // Clear the input
+            songInput.value = ''; // Clear the song input
+            nameInput.value = ''; // Clear the name input
         } else {
             showMusicMessage(
                 currentLanguage === 'en' 
@@ -1259,31 +1293,18 @@ function showMusicMessage(message, type) {
     if (!messageElement) {
         messageElement = document.createElement('div');
         messageElement.id = 'musicMessage';
-        messageElement.style.cssText = `
-            margin-top: 10px;
-            padding: 10px;
-            border-radius: 5px;
-            text-align: center;
-            font-weight: 500;
-            transition: opacity 0.3s ease;
-        `;
+        messageElement.className = 'music-message';
         
         const songContainer = document.querySelector('.song-input-container');
         songContainer.parentNode.insertBefore(messageElement, songContainer.nextSibling);
     }
     
-    // Style based on type
-    if (type === 'success') {
-        messageElement.style.backgroundColor = '#d4edda';
-        messageElement.style.color = '#155724';
-        messageElement.style.border = '1px solid #c3e6cb';
-    } else {
-        messageElement.style.backgroundColor = '#f8d7da';
-        messageElement.style.color = '#721c24';
-        messageElement.style.border = '1px solid #f5c6cb';
-    }
+    // Update class based on type
+    messageElement.className = `music-message ${type}`;
+    messageElement.innerHTML = `
+        <div class="message-text">${message}</div>
+    `;
     
-    messageElement.textContent = message;
     messageElement.style.opacity = '1';
     
     // Hide message after 4 seconds
