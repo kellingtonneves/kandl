@@ -61,7 +61,7 @@
         <div class="nav-container">
             <div class="nav-left">
                 <div class="nav-brand">
-                    <img src="images/stamp/img2.png" alt="K & L" class="nav-logo">
+                    <img src="images/stamp/img2.png" alt="K & L" class="nav-logo" id="adminLogo" onclick="handleLogoClick()">
                 </div>
                 <div class="nav-menu" id="navMenu">
                     <a href="#home" class="nav-link" data-en="Home" data-pt="Início">Home</a>
@@ -125,7 +125,7 @@
                     <p data-en="Somewhere between travel adventures, shared playlists, and heated debates about the correct way to replace the toilet paper roll, we realized this was it." data-pt="Entre aventuras de viagem, playlists compartilhadas e debates sobre o jeito certo de trocar o rolo de papel higiênico, percebemos que era isso.">
                         Somewhere between travel adventures, shared playlists, and heated debates about the correct way to replace the toilet paper roll, we realized this was it.
                     </p>
-                    <p data-en="One of us is the reason we have nice photos, the other is the reason we have duct tape in the car. One of us starts five new hobbies a year, the other finishes them. One of us makes a killer playlist, the other insists it needs more 2000s throwbacks. One of us cries during Pixar movies, the other thinks power tools are a love language. One of us believes the world is rainbows and unicorns, the other makes sure we packed the raincoat. Together, we're unstoppable." data-pt="Um de nós é o motivo de termos fotos bonitas, o outro é o motivo de sempre ter fita adesiva no carro. Um de nós começa cinco hobbies novos por ano, o outro termina todos eles. Um de nós faz playlists incríveis, o outro insiste que falta mais hits dos anos 2000. Um de nós chora assistindo filmes da Pixar, o outro acha que ferramentas elétricas são uma forma de demonstrar amor. Um de nós acredita que o mundo é feito de arco-íris e unicórnios, o outro garante que levamos a capa de chuva. Juntos, somos imparáveis.">
+                    <p data-en="One of us is the reason we have nice photos, the other is the reason we have duct tape in the car. One of us starts five new hobbies a year, the other finishes them. One of us makes a killer playlist, the other insists it needs more 2000s throwbacks. One of us cries during Pixar movies, the other thinks power tools are a love language. One of us believes the world is rainbows and unicorns, the other makes sure we packed the raincoat. Together, we're unstoppable." data-pt="Um de nós é o motivo de termos fotos bonitas, o outro é o motivo de sempre ter fita adesiva no carro. Um de nós começa cinco hobbies novos por ano, o outro termina todos eles. Um de nós faz playlists incríveis, o outro insiste que falta mais hits dos anos 2000. Um de nós chora assistindo filmes da Pixar, o outro acha que ferramentas elétricas são uma forma de demonstrar amor. Um de nós acredita que o mundo é feito de arco-íris e unicórnios, o outro garante que levamos a capa de chuva. Juntos, somos invenc'iveis.">
                         One of us is the reason we have nice photos, the other is the reason we have duct tape in the car. One of us starts five new hobbies a year, the other finishes them. One of us makes a killer playlist, the other insists it needs more 2000s throwbacks. One of us cries during Pixar movies, the other thinks power tools are a love language. One of us believes the world is rainbows and unicorns, the other makes sure we packed the raincoat. Together, we're unstoppable.
                     </p>
                     <p data-en="Now we're trading in tradition for picanha, skipping the ballroom scene for an Airbnb weekend with our favorite people, and saying 'I do' under the Florida sun—somewhere between the backyard and the beach." data-pt="Agora estamos trocando a tradição pela picanha, deixando de lado salões de festa para passar um fim de semana em um Airbnb com as pessoas que mais amamos, e dizendo 'sim' sob o sol da Flórida—em algum lugar entre o quintal e a praia.">
@@ -395,6 +395,39 @@
                         <button type="submit" class="rsvp-submit-btn" data-en="Submit RSVP" data-pt="Enviar RSVP">Submit RSVP</button>
                     </form>
                 </div>
+
+                <!-- Not Going Form -->
+                <div class="rsvp-form-container" id="notGoingForm" style="display: none;">
+                    <button class="rsvp-close-btn" onclick="closeNotGoingForm()" data-en="×" data-pt="×">×</button>
+                    <h3 data-en="We'll miss you! 😢" data-pt="Sentiremos sua falta! 😢">We'll miss you! 😢</h3>
+                    <form id="notGoingFormData" class="rsvp-form">
+                        <div class="form-group">
+                            <label for="notGoingNames" data-en="Name(s)" data-pt="Nome(s)">Name(s)</label>
+                            <input type="text" id="notGoingNames" name="guestNames" required 
+                                   data-placeholder-en="Your name(s)" 
+                                   data-placeholder-pt="Seu(s) nome(s)"
+                                   placeholder="Your name(s)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notGoingReason" data-en="Mind sharing why you can't make it? (Optional)" data-pt="Quer compartilhar por que não pode vir? (Opcional)">Mind sharing why you can't make it? (Optional)</label>
+                            <textarea id="notGoingReason" name="reason" rows="3"
+                                      data-placeholder-en="Prior commitment, travel issues, etc. (completely optional!)"
+                                      data-placeholder-pt="Compromisso anterior, problemas de viagem, etc. (completamente opcional!)"
+                                      placeholder="Prior commitment, travel issues, etc. (completely optional!)"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notGoingMessage" data-en="Send us a message! ❤️" data-pt="Nos envie uma mensagem! ❤️">Send us a message! ❤️</label>
+                            <textarea id="notGoingMessage" name="message" rows="3"
+                                      data-placeholder-en="Congratulations, best wishes, funny memory, etc."
+                                      data-placeholder-pt="Parabéns, melhores desejos, memória engraçada, etc."
+                                      placeholder="Congratulations, best wishes, funny memory, etc."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="rsvp-submit-btn" data-en="Send Response" data-pt="Enviar Resposta">Send Response</button>
+                    </form>
+                </div>
                 
                 <div class="contact-info" id="contactInfo" style="display: none;">
                     <h3 data-en="Awesome! Here's what you need to know:" data-pt="Incrível! Aqui está o que você precisa saber:">Awesome! Here's what you need to know:</h3>
@@ -415,6 +448,39 @@
             <p class="footer-sub">Kellington & Laura</p>
         </div>
     </footer>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel" style="display: none;">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2>Wedding Admin Panel</h2>
+                <button class="admin-close-btn" onclick="closeAdminPanel()">×</button>
+            </div>
+            
+            <div class="admin-content">
+                <div class="admin-section">
+                    <h3>Music Requests</h3>
+                    <div class="admin-list" id="musicRequestsList">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+                
+                <div class="admin-section">
+                    <h3>Going RSVPs</h3>
+                    <div class="admin-list" id="goingRSVPsList">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+                
+                <div class="admin-section">
+                    <h3>Not Going RSVPs</h3>
+                    <div class="admin-list" id="notGoingRSVPsList">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

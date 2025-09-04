@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// Admin Panel Variables
+let logoClickCount = 0;
+let logoClickTimeout;
+
 // Language Modal Functions
 function showLanguageModal() {
     const modal = document.getElementById('languageModal');
@@ -129,6 +133,22 @@ function updateRSVPFormPlaceholders() {
     }
     if (additionalNotesField) {
         additionalNotesField.placeholder = additionalNotesField.getAttribute(`data-placeholder-${currentLanguage}`);
+    }
+}
+
+function updateNotGoingFormPlaceholders() {
+    const notGoingNamesField = document.getElementById('notGoingNames');
+    const notGoingReasonField = document.getElementById('notGoingReason');
+    const notGoingMessageField = document.getElementById('notGoingMessage');
+
+    if (notGoingNamesField) {
+        notGoingNamesField.placeholder = notGoingNamesField.getAttribute(`data-placeholder-${currentLanguage}`);
+    }
+    if (notGoingReasonField) {
+        notGoingReasonField.placeholder = notGoingReasonField.getAttribute(`data-placeholder-${currentLanguage}`);
+    }
+    if (notGoingMessageField) {
+        notGoingMessageField.placeholder = notGoingMessageField.getAttribute(`data-placeholder-${currentLanguage}`);
     }
 }
 
@@ -259,15 +279,9 @@ function handleNoCheck(event) {
             if (checkboxContainer) checkboxContainer.style.display = 'none';
             if (messageElement) messageElement.style.display = 'none';
             
-            // Show RSVP form for "Not Going"
-            document.getElementById('rsvpForm').style.display = 'block';
-            updateRSVPFormPlaceholders();
-            
-            // Pre-fill the form to indicate "Not Going"
-            const attendingSelect = document.getElementById('attending');
-            if (attendingSelect) {
-                attendingSelect.value = 'no';
-            }
+            // Show Not Going form instead
+            document.getElementById('notGoingForm').style.display = 'block';
+            updateNotGoingFormPlaceholders();
         }, 3000); // Wait 3 seconds
         
         dodgeCount++;
@@ -643,14 +657,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Add parallax effect to all background sections
-    window.addEventListener('scroll', debounce(() => {
+    // Add smooth parallax effect to all background sections
+    let ticking = false;
+    
+    function updateParallax() {
         const scrolled = window.pageYOffset;
         
         // Hero section parallax
         const hero = document.querySelector('.hero-background');
         if (hero) {
-            hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            hero.style.transform = `translate3d(0, ${scrolled * 0.5}px, 0)`;
         }
         
         // Details section parallax (HTML img)
@@ -658,7 +674,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (detailsHero) {
             const sectionOffset = document.querySelector('.details-section').offsetTop;
             const relativeScroll = scrolled - sectionOffset;
-            detailsHero.style.transform = `translateY(${relativeScroll * 0.5}px)`;
+            detailsHero.style.transform = `translate3d(0, ${relativeScroll * 0.5}px, 0)`;
         }
         
         // RSVP section parallax (HTML img)
@@ -666,9 +682,20 @@ document.addEventListener('DOMContentLoaded', function() {
         if (rsvpHero) {
             const sectionOffset = document.querySelector('.fun-rsvp-section').offsetTop;
             const relativeScroll = scrolled - sectionOffset;
-            rsvpHero.style.transform = `translateY(${relativeScroll * 0.5}px)`;
+            rsvpHero.style.transform = `translate3d(0, ${relativeScroll * 0.5}px, 0)`;
         }
-    }, 10));
+        
+        ticking = false;
+    }
+    
+    function requestTick() {
+        if (!ticking) {
+            requestAnimationFrame(updateParallax);
+            ticking = true;
+        }
+    }
+    
+    window.addEventListener('scroll', requestTick, { passive: true });
 });
 
 // RSVP Form Functions
@@ -676,6 +703,11 @@ function initializeRSVPForm() {
     const form = document.getElementById('rsvpFormData');
     if (form) {
         form.addEventListener('submit', handleRSVPSubmission);
+    }
+    
+    const notGoingForm = document.getElementById('notGoingFormData');
+    if (notGoingForm) {
+        notGoingForm.addEventListener('submit', handleNotGoingSubmission);
     }
 }
 
@@ -696,7 +728,8 @@ async function handleRSVPSubmission(event) {
             guestNames: formData.get('guestNames'),
             partySize: formData.get('partySize'),
             foodPreferences: formData.get('foodPreferences'),
-            additionalNotes: formData.get('additionalNotes')
+            additionalNotes: formData.get('additionalNotes'),
+            attending: 'yes'
         };
         
         const response = await fetch('http://localhost:3001/api/rsvp', {
@@ -736,17 +769,195 @@ async function handleRSVPSubmission(event) {
         }
         
     } catch (error) {
-        console.error('RSVP submission error:', error);
+        console.error('Error submitting RSVP:', error);
         
-        const errorMessage = currentLanguage === 'en'
+        // Show error message
+        const errorMessage = currentLanguage === 'en' 
             ? 'Sorry, there was an error submitting your RSVP. Please try again or contact us directly.'
             : 'Desculpe, houve um erro ao enviar seu RSVP. Tente novamente ou entre em contato conosco diretamente.';
         
         alert(errorMessage);
         
+    } finally {
         // Reset button
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
+    }
+}
+
+async function handleNotGoingSubmission(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const submitBtn = form.querySelector('.rsvp-submit-btn');
+    const originalText = submitBtn.textContent;
+    
+    // Show loading state
+    submitBtn.textContent = currentLanguage === 'en' ? 'Sending...' : 'Enviando...';
+    submitBtn.disabled = true;
+    
+    try {
+        const formData = new FormData(form);
+        const notGoingData = {
+            guestNames: formData.get('guestNames'),
+            partySize: '0', // Not attending, so 0 people
+            reason: formData.get('reason'),
+            message: formData.get('message'),
+            attending: 'no'
+        };
+        
+        const response = await fetch('http://localhost:3001/api/rsvp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(notGoingData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Show success message
+            const successMessage = currentLanguage === 'en' 
+                ? "💙 Thank you for letting us know! We'll miss you but understand completely."
+                : "💙 Obrigado por nos avisar! Sentiremos sua falta, mas entendemos completamente.";
+            
+            // Replace form with success message
+            const formContainer = document.getElementById('notGoingForm');
+            formContainer.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h3 style="font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: white; margin-bottom: 20px;">
+                        ${currentLanguage === 'en' ? 'Thank You!' : 'Obrigado!'}
+                    </h3>
+                    <p style="color: white; font-size: 1.2rem; line-height: 1.6;">
+                        ${successMessage}
+                    </p>
+                    <p style="color: white; font-size: 1rem; margin-top: 20px;">
+                        ${currentLanguage === 'en' ? 'We still love you! ❤️' : 'Ainda te amamos! ❤️'}
+                    </p>
+                </div>
+            `;
+            
+        } else {
+            throw new Error(result.message || 'Submission failed');
+        }
+        
+    } catch (error) {
+        console.error('Error submitting Not Going response:', error);
+        
+        // Show error message
+        const errorMessage = currentLanguage === 'en' 
+            ? 'Sorry, there was an error submitting your response. Please try again or contact us directly.'
+            : 'Desculpe, houve um erro ao enviar sua resposta. Tente novamente ou entre em contato conosco diretamente.';
+        
+        alert(errorMessage);
+        
+    } finally {
+        // Reset button
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+// Admin Panel Functions
+function handleLogoClick() {
+    logoClickCount++;
+    
+    // Reset counter after 3 seconds of no clicks
+    clearTimeout(logoClickTimeout);
+    logoClickTimeout = setTimeout(() => {
+        logoClickCount = 0;
+    }, 3000);
+    
+    // Show admin panel after 7 clicks
+    if (logoClickCount >= 7) {
+        showAdminPanel();
+        logoClickCount = 0;
+    }
+}
+
+async function showAdminPanel() {
+    const adminPanel = document.getElementById('adminPanel');
+    adminPanel.style.display = 'block';
+    
+    // Load all admin data
+    await loadMusicRequests();
+    await loadGoingRSVPs();
+    await loadNotGoingRSVPs();
+}
+
+function closeAdminPanel() {
+    document.getElementById('adminPanel').style.display = 'none';
+}
+
+async function loadMusicRequests() {
+    try {
+        const response = await fetch('http://localhost:3001/api/music-requests');
+        const data = await response.json();
+        
+        const container = document.getElementById('musicRequestsList');
+        if (data.success && data.requests.length > 0) {
+            container.innerHTML = data.requests.map(request => `
+                <div class="admin-item">
+                    <strong>${request.guestName}</strong><br>
+                    <em>${request.songName}</em><br>
+                    <small>${new Date(request.timestamp).toLocaleString()}</small>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = '<p>No music requests yet.</p>';
+        }
+    } catch (error) {
+        console.error('Error loading music requests:', error);
+        document.getElementById('musicRequestsList').innerHTML = '<p>Error loading music requests.</p>';
+    }
+}
+
+async function loadGoingRSVPs() {
+    try {
+        const response = await fetch('http://localhost:3001/api/rsvp-going');
+        const data = await response.json();
+        
+        const container = document.getElementById('goingRSVPsList');
+        if (data.success && data.responses.length > 0) {
+            container.innerHTML = data.responses.map(rsvp => `
+                <div class="admin-item">
+                    <strong>${rsvp.guestNames}</strong> (${rsvp.partySize} people)<br>
+                    ${rsvp.foodPreferences ? `<em>Food: ${rsvp.foodPreferences}</em><br>` : ''}
+                    ${rsvp.additionalNotes ? `<em>Notes: ${rsvp.additionalNotes}</em><br>` : ''}
+                    <small>${new Date(rsvp.timestamp).toLocaleString()}</small>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = '<p>No going RSVPs yet.</p>';
+        }
+    } catch (error) {
+        console.error('Error loading going RSVPs:', error);
+        document.getElementById('goingRSVPsList').innerHTML = '<p>Error loading going RSVPs.</p>';
+    }
+}
+
+async function loadNotGoingRSVPs() {
+    try {
+        const response = await fetch('http://localhost:3001/api/rsvp-not-going');
+        const data = await response.json();
+        
+        const container = document.getElementById('notGoingRSVPsList');
+        if (data.success && data.responses.length > 0) {
+            container.innerHTML = data.responses.map(rsvp => `
+                <div class="admin-item">
+                    <strong>${rsvp.guestNames}</strong><br>
+                    ${rsvp.reason ? `<em>Reason: ${rsvp.reason}</em><br>` : ''}
+                    ${rsvp.message ? `<em>Message: ${rsvp.message}</em><br>` : ''}
+                    <small>${new Date(rsvp.timestamp).toLocaleString()}</small>
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = '<p>No not going RSVPs yet.</p>';
+        }
+    } catch (error) {
+        console.error('Error loading not going RSVPs:', error);
+        document.getElementById('notGoingRSVPsList').innerHTML = '<p>Error loading not going RSVPs.</p>';
     }
 }
 
@@ -758,17 +969,12 @@ function closeRSVPForm() {
         rsvpForm.style.display = 'none';
     }
     
-    // Show original content again
+    // Show the fun intro again
     const introText = document.querySelector('.fun-intro');
     const checkboxContainer = document.querySelector('.fun-checkboxes-container');
-    const messageElement = document.getElementById('funMessage');
     
     if (introText) introText.style.display = 'block';
-    if (checkboxContainer) checkboxContainer.style.display = 'flex';
-    if (messageElement) {
-        messageElement.style.display = 'flex';
-        messageElement.textContent = ''; // Clear any previous messages
-    }
+    if (checkboxContainer) checkboxContainer.style.display = 'block';
     
     // Reset checkboxes
     const yesCheckbox = document.getElementById('yesCheckbox');
@@ -782,11 +988,44 @@ function closeRSVPForm() {
     // Reset no option position
     const noOption = document.getElementById('noOption');
     if (noOption) {
-        noOption.style.display = 'flex';
         noOption.style.left = '50%';
         noOption.style.top = '100px';
         noOption.style.transform = 'translateX(-50%)';
     }
+    
+    // Clear fun message
+    document.getElementById('funMessage').textContent = '';
+}
+
+function closeNotGoingForm() {
+    document.getElementById('notGoingForm').style.display = 'none';
+    
+    // Show the fun intro again
+    const introText = document.querySelector('.fun-intro');
+    const checkboxContainer = document.querySelector('.fun-checkboxes-container');
+    
+    if (introText) introText.style.display = 'block';
+    if (checkboxContainer) checkboxContainer.style.display = 'block';
+    
+    // Reset checkboxes
+    const yesCheckbox = document.getElementById('yesCheckbox');
+    const noCheckbox = document.getElementById('noCheckbox');
+    if (yesCheckbox) yesCheckbox.checked = false;
+    if (noCheckbox) noCheckbox.checked = false;
+    
+    // Reset dodge count
+    dodgeCount = 0;
+    
+    // Reset no option position
+    const noOption = document.getElementById('noOption');
+    if (noOption) {
+        noOption.style.left = '50%';
+        noOption.style.top = '100px';
+        noOption.style.transform = 'translateX(-50%)';
+    }
+    
+    // Clear fun message
+    document.getElementById('funMessage').textContent = '';
 }
 
 function initializeCheckboxPositions() {
@@ -897,7 +1136,7 @@ function setupAutocomplete(input, suggestionsDiv) {
 
 async function searchSongs(query, suggestionsDiv) {
     try {
-        const response = await fetch(`/api/search-songs?q=${encodeURIComponent(query)}`);
+        const response = await fetch(`http://localhost:3001/api/search-songs?q=${encodeURIComponent(query)}`);
         const songs = await response.json();
             
         currentSuggestions = songs;
@@ -922,7 +1161,7 @@ function displaySuggestions(songs, suggestionsDiv) {
         const suggestionDiv = document.createElement('div');
         suggestionDiv.className = 'song-suggestion';
         suggestionDiv.innerHTML = `
-            <div class="song-name">${escapeHtml(song.name)}</div>
+            <div class="song-name">${escapeHtml(song.title)}</div>
             <div class="artist-name">${escapeHtml(song.artist)}</div>
         `;
             
@@ -973,7 +1212,7 @@ async function submitSongRequest() {
     }
         
     try {
-        const response = await fetch('/api/music-request', {
+        const response = await fetch('http://localhost:3001/api/music-request', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
