@@ -1730,7 +1730,7 @@ function displaySuggestions(songs, suggestionsDiv) {
         const suggestionDiv = document.createElement('div');
         suggestionDiv.className = 'song-suggestion';
         suggestionDiv.innerHTML = `
-            <div class="song-name">${escapeHtml(song.title)}</div>
+            <div class="song-name">${escapeHtml(song.title || song.name)}</div>
             <div class="artist-name">${escapeHtml(song.artist)}</div>
         `;
             
