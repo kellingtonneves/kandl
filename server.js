@@ -242,13 +242,132 @@ app.get('/api/search-songs', async (req, res) => {
     }
 });
 
+// RSVP data file paths
+const GOING_FILE = path.join(__dirname, 'rsvp-going.json');
+const NOT_GOING_FILE = path.join(__dirname, 'rsvp-not-going.json');
+
+// Initialize RSVP files if they don't exist
+async function initializeRSVPFiles() {
+    try {
+        await fs.access(GOING_FILE);
+    } catch (error) {
+        await fs.writeFile(GOING_FILE, JSON.stringify([], null, 2));
+        console.log('Created rsvp-going.json file');
+    }
+    
+    try {
+        await fs.access(NOT_GOING_FILE);
+    } catch (error) {
+        await fs.writeFile(NOT_GOING_FILE, JSON.stringify([], null, 2));
+        console.log('Created rsvp-not-going.json file');
+    }
+}
+
+// Helper functions for RSVP
+async function loadRSVPResponses(attending = 'yes') {
+    try {
+        const filePath = attending === 'no' ? NOT_GOING_FILE : GOING_FILE;
+        const data = await fs.readFile(filePath, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        console.error('Error loading RSVP responses:', error);
+        return [];
+    }
+}
+
+async function saveRSVPResponses(responses, attending = 'yes') {
+    try {
+        const filePath = attending === 'no' ? NOT_GOING_FILE : GOING_FILE;
+        await fs.writeFile(filePath, JSON.stringify(responses, null, 2));
+        return true;
+    } catch (error) {
+        console.error('Error saving RSVP responses:', error);
+        return false;
+    }
+}
+
+// RSVP API endpoints
+app.post('/api/rsvp', async (req, res) => {
+    try {
+        const { guestNames, partySize, foodPreferences, additionalNotes, attending, reason, message } = req.body;
+        
+        if (!guestNames || (!partySize && partySize !== 0)) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Name(s) and party size are required' 
+            });
+        }
+
+        const rsvpEntry = {
+            id: Date.now().toString(),
+            timestamp: new Date().toISOString(),
+            guestNames: guestNames.trim(),
+            attending: attending || 'yes',
+            partySize: parseInt(partySize),
+            ipAddress: req.ip || req.connection.remoteAddress
+        };
+
+        if (attending === 'no') {
+            rsvpEntry.reason = reason ? reason.trim() : '';
+            rsvpEntry.message = message ? message.trim() : '';
+        } else {
+            rsvpEntry.foodPreferences = foodPreferences ? foodPreferences.trim() : '';
+            rsvpEntry.additionalNotes = additionalNotes ? additionalNotes.trim() : '';
+        }
+
+        const responses = await loadRSVPResponses(attending);
+        responses.push(rsvpEntry);
+        await saveRSVPResponses(responses, attending);
+        
+        console.log('New RSVP received:', rsvpEntry);
+        
+        res.json({ 
+            success: true, 
+            message: attending === 'no' ? 'Response submitted successfully!' : 'RSVP submitted successfully!',
+            id: rsvpEntry.id
+        });
+        
+    } catch (error) {
+        console.error('Error processing RSVP:', error);
+        res.status(500).json({ 
+            success: false, 
+            message: 'Server error. Please try again later.' 
+        });
+    }
+});
+
+app.get('/api/rsvp-going', async (req, res) => {
+    try {
+        const data = await fs.readFile(GOING_FILE, 'utf8');
+        const responses = JSON.parse(data);
+        res.json({ success: true, responses });
+    } catch (error) {
+        console.error('Error loading going RSVPs:', error);
+        res.json({ success: true, responses: [] });
+    }
+});
+
+app.get('/api/rsvp-not-going', async (req, res) => {
+    try {
+        const data = await fs.readFile(NOT_GOING_FILE, 'utf8');
+        const responses = JSON.parse(data);
+        res.json({ success: true, responses });
+    } catch (error) {
+        console.error('Error loading not going RSVPs:', error);
+        res.json({ success: true, responses: [] });
+    }
+});
+
 // Root route - serve the wedding website
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`🎵 Wedding website backend running on http://localhost:${PORT}`);
-    console.log(`📁 Music requests will be saved to: ${MUSIC_REQUESTS_FILE}`);
+// Initialize RSVP files and start server
+initializeRSVPFiles().then(() => {
+    app.listen(PORT, () => {
+        console.log(`🎵 Wedding website backend running on http://localhost:${PORT}`);
+        console.log(`📁 Music requests will be saved to: ${MUSIC_REQUESTS_FILE}`);
+        console.log(`📝 RSVP responses will be saved to: ${GOING_FILE} and ${NOT_GOING_FILE}`);
+    });
 });
