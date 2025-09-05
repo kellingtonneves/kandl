@@ -1298,7 +1298,7 @@ async function handleRSVPSubmission(event) {
             attending: 'yes'
         };
         
-        const response = await fetch('http://localhost:3001/api/rsvp', {
+        const response = await fetch('/api/rsvp', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -1368,7 +1368,7 @@ async function handleNotGoingSubmission(event) {
             attending: 'no'
         };
         
-        const response = await fetch('http://localhost:3001/api/rsvp', {
+        const response = await fetch('/api/rsvp', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -1450,7 +1450,7 @@ function closeAdminPanel() {
 
 async function loadMusicRequests() {
     try {
-        const response = await fetch('http://localhost:3001/api/music-requests');
+        const response = await fetch('/api/music-requests');
         const data = await response.json();
         
         const container = document.getElementById('musicRequestsList');
@@ -1473,7 +1473,7 @@ async function loadMusicRequests() {
 
 async function loadGoingRSVPs() {
     try {
-        const response = await fetch('http://localhost:3001/api/rsvp-going');
+        const response = await fetch('/api/rsvp-going');
         const data = await response.json();
         
         const container = document.getElementById('goingRSVPsList');
@@ -1497,7 +1497,7 @@ async function loadGoingRSVPs() {
 
 async function loadNotGoingRSVPs() {
     try {
-        const response = await fetch('http://localhost:3001/api/rsvp-not-going');
+        const response = await fetch('/api/rsvp-not-going');
         const data = await response.json();
         
         const container = document.getElementById('notGoingRSVPsList');
@@ -1705,7 +1705,7 @@ function setupAutocomplete(input, suggestionsDiv) {
 
 async function searchSongs(query, suggestionsDiv) {
     try {
-        const response = await fetch(`http://localhost:3001/api/search-songs?q=${encodeURIComponent(query)}`);
+        const response = await fetch(`/api/search-songs?q=${encodeURIComponent(query)}`);
         const songs = await response.json();
             
         currentSuggestions = songs;
@@ -1803,7 +1803,7 @@ async function submitSongRequest() {
     }
         
     try {
-        const response = await fetch('http://localhost:3001/api/music-request', {
+        const response = await fetch('/api/music-request', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
