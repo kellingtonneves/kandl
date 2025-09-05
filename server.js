@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const fs = require('fs').promises;
+const fsSync = require('fs');
 const path = require('path');
 require('dotenv').config();
 
@@ -140,14 +141,14 @@ app.use(express.static('.'));
 const MUSIC_REQUESTS_FILE = path.join(__dirname, 'music-requests.json');
 
 // Initialize music requests file if it doesn't exist
-if (!fs.existsSync(MUSIC_REQUESTS_FILE)) {
-    fs.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify([], null, 2));
+if (!fsSync.existsSync(MUSIC_REQUESTS_FILE)) {
+    fsSync.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify([], null, 2));
 }
 
 // Helper function to read music requests
 function readMusicRequests() {
     try {
-        const data = fs.readFileSync(MUSIC_REQUESTS_FILE, 'utf8');
+        const data = fsSync.readFileSync(MUSIC_REQUESTS_FILE, 'utf8');
         return JSON.parse(data);
     } catch (error) {
         console.error('Error reading music requests:', error);
@@ -158,7 +159,7 @@ function readMusicRequests() {
 // Helper function to write music requests
 function writeMusicRequests(requests) {
     try {
-        fs.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify(requests, null, 2));
+        fsSync.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify(requests, null, 2));
         return true;
     } catch (error) {
         console.error('Error writing music requests:', error);
