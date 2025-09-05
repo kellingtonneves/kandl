@@ -86,9 +86,10 @@
                 <div class="nav-menu" id="navMenu">
                     <a href="#home" class="nav-link" data-en="Home" data-pt="Início">Home</a>
                     <a href="#story" class="nav-link" data-en="Our Story" data-pt="Nossa História">Our Story</a>
-                    <a href="#details" class="nav-link" data-en="Wedding Details" data-pt="Detalhes do Casamento">Details</a>
+                    <a href="#details" class="nav-link" data-en="Details" data-pt="Detalhes">Details</a>
                     <a href="#accommodation" class="nav-link" data-en="Airbnb Retreat" data-pt="Retiro Airbnb">Airbnb Retreat</a>
                     <a href="#rsvp" class="nav-link" data-en="RSVP" data-pt="Confirmar Presença">RSVP</a>
+                    <a href="#gifts" class="nav-link" data-en="Registry" data-pt="Presentes">Gifts</a>
                     <a href="#music" class="nav-link" data-en="Sounds Like Us" data-pt="Música">Music</a>
                     <a href="#gallery" class="nav-link" data-en="Forever in a Frame" data-pt="Galeria">Gallery</a>
                     
@@ -239,28 +240,50 @@
                 <div class="section-divider"></div>
             </div>
             
-            <!-- Airbnb Description -->
-            <div class="airbnb-description">
-                <p class="section-text" data-en="Tucked away on a peaceful street and surrounded by whispering pine trees, this hidden gem is two acres of pure chill. By day, you'll be floating in a dreamy saltwater pool or grilling something delicious by the outdoor chef's kitchen. By night, you'll fall asleep to the breeze in the trees and maybe a distant laugh from the fire pit.<br><br>And if you're craving sand between your toes? The Gulf beaches are just 12 minutes away. Forest vibes by morning, beach vibes by afternoon—best of both worlds. 🌲🏖️" data-pt="Escondida em uma rua tranquila e cercada por pinheiros, esta jóia escondida são dois acres de puro relaxamento. Durante o dia, você estará flutuando em uma piscina de água salgada ou grelhando algo delicioso na cozinha externa do chef. À noite, você vai adormecer com a brisa nas árvores e, quem sabe, uma risada distante vinda da fogueira.<br><br>E se bater aquela vontade de sentir areia entre os dedos dos pés? As praias do Golfo estão a apenas 12 minutinhos daqui. Clima de floresta de manhã, vibe de praia à tarde — o melhor dos dois mundos. 🌲🏖️">
-                    Tucked away on a peaceful street and surrounded by whispering pine trees, this hidden gem is two acres of pure chill. By day, you'll be floating in a dreamy saltwater pool or grilling something delicious by the outdoor chef's kitchen. By night, you'll fall asleep to the breeze in the trees and maybe a distant laugh from the fire pit.<br><br>And if you're craving sand between your toes? The Gulf beaches are just 12 minutes away. Forest vibes by morning, beach vibes by afternoon—best of both worlds. 🌲🏖️
-                </p>
-            </div>
-            
-            <!-- Airbnb Info Subsection -->
-            <div class="airbnb-info">
+            <div class="airbnb-content">
+                <!-- Airbnb Description -->
+                <div class="airbnb-description">
+                    <p class="section-text" data-en="Tucked away on a peaceful street and surrounded by whispering pine trees, this hidden gem is two acres of pure chill. By day, you'll be floating in a dreamy saltwater pool or grilling something delicious by the outdoor chef's kitchen. By night, you'll fall asleep to the breeze in the trees and maybe a distant laugh from the fire pit.<br><br>And if you're craving sand between your toes? The Gulf beaches are just 12 minutes away. Forest vibes by morning, beach vibes by afternoon—best of both worlds. 🌲🏖️" data-pt="Escondida em uma rua tranquila e cercada por pinheiros, esta jóia escondida são dois acres de puro relaxamento. Durante o dia, você estará flutuando em uma piscina de água salgada ou grelhando algo delicioso na cozinha externa do chef. À noite, você vai adormecer com a brisa nas árvores e, quem sabe, uma risada distante vinda da fogueira.<br><br>E se bater aquela vontade de sentir areia entre os dedos dos pés? As praias do Golfo estão a apenas 12 minutinhos daqui. Clima de floresta de manhã, vibe de praia à tarde — o melhor dos dois mundos. 🌲🏖️">
+                        Tucked away on a peaceful street and surrounded by whispering pine trees, this hidden gem is two acres of pure chill. By day, you'll be floating in a dreamy saltwater pool or grilling something delicious by the outdoor chef's kitchen. By night, you'll fall asleep to the breeze in the trees and maybe a distant laugh from the fire pit.<br><br>And if you're craving sand between your toes? The Gulf beaches are just 12 minutes away. Forest vibes by morning, beach vibes by afternoon—best of both worlds. 🌲🏖️
+                    </p>
+                </div>
+                
+                <!-- Airbnb Info Subsection -->
+                <div class="airbnb-info">
 
+                <!-- Airbnb Photo Gallery -->
+                <div class="airbnb-gallery-container">
+                    <div class="airbnb-card-slider">
+                        <div class="airbnb-card-track" id="airbnbCardSliderTrack">
+                            <!-- Cards will be dynamically loaded here -->
+                        </div>
+                    </div>
+                    <div class="slider-controls">
+                        <button class="slider-btn prev-btn"  onclick="moveAirbnbCardSlider(-1)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15,18 9,12 15,6"></polyline>
+                            </svg>
+                        </button>
+                        <button class="slider-btn next-btn" onclick="moveAirbnbCardSlider(1)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9,18 15,12 9,6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
                 <!-- Sleeping Arrangements -->
                 <div class="airbnb-section collapsible">
                     <div class="subsection-header" onclick="toggleSection(this)">
-                        <h3 class="section-title" data-en="🛏️ Sleeping Arrangements" data-pt="🛏️ Arranjos para Dormir">🛏️ Sleeping Arrangements</h3>
-                        <div class="toggle-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"></polyline>
-                            </svg>
+                        <div class="subsection-header-top">
+                            <h3 class="section-title" data-en="🛏️ Sleeping Arrangements" data-pt="🛏️ Arranjos para Dormir">🛏️ Sleeping Arrangements</h3>
+                            <div class="toggle-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6,9 12,15 18,9"></polyline>
+                                </svg>
+                            </div>
                         </div>
-                    </div>
-                    <div class="section-content">
-                        <div class="section-content-container">
+                        <div class="section-content">
                             <p class="section-text" data-en="This magical estate sleeps up to 28 people, and yes—we want everyone to stay with us for the whole weekend! It'll be like summer camp, but with better food and fewer mosquitoes." data-pt="Esta propriedade mágica acomoda até 28 pessoas, e sim—queremos que todos fiquem conosco durante todo o fim de semana! Será como acampamento de verão, mas com comida melhor e menos mosquitos.">
                                 This magical estate sleeps up to 28 people, and yes—we want everyone to stay with us for the whole weekend! It'll be like summer camp, but with better food and fewer mosquitoes.
                             </p>
@@ -288,15 +311,15 @@
                 <!-- What's On-Site -->
                 <div class="airbnb-section collapsible">
                     <div class="subsection-header" onclick="toggleSection(this)">
-                        <h3 class="section-title" data-en="🍹 What's On-Site" data-pt="🍹 O Que Tem no Local">🍹 What's On-Site</h3>
-                        <div class="toggle-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"></polyline>
-                            </svg>
+                        <div class="subsection-header-top">
+                            <h3 class="section-title" data-en="🍹 What's On-Site" data-pt="🍹 O Que Tem no Local">🍹 What's On-Site</h3>
+                            <div class="toggle-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6,9 12,15 18,9"></polyline>
+                                </svg>
+                            </div>
                         </div>
-                    </div>
-                    <div class="section-content">
-                        <div class="section-content-container">
+                        <div class="section-content">
                             <div class="onsite-grid">
                                 <div class="onsite-category">
                                     <h4 class="category-title" data-en="Outside:" data-pt="Área Externa:">Outside:</h4>
@@ -327,15 +350,15 @@
                 <!-- Nearby Fun -->
                 <div class="airbnb-section collapsible">
                     <div class="subsection-header" onclick="toggleSection(this)">
-                        <h3 class="section-title" data-en="🗺️ Nearby Fun" data-pt="🗺️ Diversão Próxima">🗺️ Nearby Fun</h3>
-                        <div class="toggle-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"></polyline>
-                            </svg>
+                        <div class="subsection-header-top">
+                            <h3 class="section-title" data-en="🗺️ Nearby Fun" data-pt="🗺️ Diversão Próxima">🗺️ Nearby Fun</h3>
+                            <div class="toggle-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6,9 12,15 18,9"></polyline>
+                                </svg>
+                            </div>
                         </div>
-                    </div>
-                    <div class="section-content">
-                        <div class="section-content-container">
+                        <div class="section-content">
                             <p class="section-text" data-en="If you venture out (no pressure), you're close to:" data-pt="Se você quiser se aventurar (sem pressão), você está perto de:">
                                 If you venture out (no pressure), you're close to:
                             </p>
@@ -355,15 +378,15 @@
                 <!-- House Rules -->
                 <div class="airbnb-section collapsible">
                     <div class="subsection-header" onclick="toggleSection(this)">
-                        <h3 class="section-title" data-en="📋 House Rules" data-pt="📋 Regras da Casa">📋 House Rules</h3>
-                        <div class="toggle-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"></polyline>
-                            </svg>
+                        <div class="subsection-header-top">
+                            <h3 class="section-title" data-en="📋 House Rules" data-pt="📋 Regras da Casa">📋 House Rules</h3>
+                            <div class="toggle-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6,9 12,15 18,9"></polyline>
+                                </svg>
+                            </div>
                         </div>
-                    </div>
-                    <div class="section-content">
-                        <div class="section-content-container">
+                        <div class="section-content">
                             <h4 class="rules-title" data-en="With Great Weekend Vibes Comes Great Responsibility" data-pt="Com Grandes Vibrações de Fim de Semana Vêm Grandes Responsabilidades">With Great Weekend Vibes Comes Great Responsibility</h4>
                             <p class="section-text" data-en="We scored a seriously amazing Airbnb for the weekend—and we'd love to leave it just as magical as we found it. So here are a few chill-but-important guidelines to help us all have an epic time without getting banned from Airbnb forever:" data-pt="Conseguimos um Airbnb incrível para o fim de semana—e adoraríamos deixá-lo tão mágico quanto o encontramos. Então aqui estão algumas diretrizes descontraídas mas importantes para nos ajudar a ter um tempo épico sem sermos banidos do Airbnb para sempre:">
                                 We scored a seriously amazing Airbnb for the weekend—and we'd love to leave it just as magical as we found it. So here are a few chill-but-important guidelines to help us all have an epic time without getting banned from Airbnb forever:
@@ -553,8 +576,42 @@
         </div>
     </section>
 
+    <!-- Gift Section -->
+    <section id="gifts" class="gift-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-en="The Gift Is You" data-pt="O Presente É Você">The Gift Is You</h2>
+                <div class="section-divider"></div>
+            </div>
+            
+            <div class="gift-content">
+                <p class="gift-intro" data-en="We thought about doing a gift registry…<br>Then we looked around and realized: we already have everything we need—especially if you're there." data-pt="Pensamos em fazer uma lista de presentes…<br>Então olhamos ao redor e percebemos: já temos tudo o que precisamos—especialmente se você estiver lá.">
+                    We thought about doing a gift registry…<br>
+                    Then we looked around and realized: we already have everything we need—especially if you're there.
+                </p>
+                
+                <p class="gift-highlight" data-en="Seriously—your presence is the only present we want." data-pt="Sério—sua presença é o único presente que queremos.">
+                    Seriously—your presence is the only present we want.
+                </p>
+                
+                <p class="suggestions-intro" data-en="But if you still feel like giving us something, here are a few suggestions:" data-pt="Mas se você ainda quiser nos dar algo, aqui estão algumas sugestões:">
+                    But if you still feel like giving us something, here are a few suggestions:
+                </p>
+                
+                <p class="gift-text suggestions" data-en="🕺 Bring your best dance move • 😂 Share a ridiculous memory • 🧠 Teach us a life lesson • 💍 Share a wild piece of marriage advice" data-pt="🕺 Traga seu melhor passo de dança • 😂 Compartilhe uma memória ridícula • 🧠 Nos ensine uma lição de vida • 💍 Compartilhe um conselho maluco sobre casamento">
+                    🕺 Bring your best dance move • 😂 Share a ridiculous memory • 🧠 Teach us a life lesson • 💍 Share a wild piece of marriage advice
+                </p>
+                
+            </div>
+        </div>
+    </section>
+
     <!-- Music Section -->
     <section id="music" class="music-section">
+        <div class="hero-background">
+            <img src="images/background/3.jpg" alt="New Zealand Trip" class="hero-bg-image">
+            <div class="hero-overlay"></div>
+        </div>
         <div class="container">
             <div class="section-header">
                 <h2 data-en="Our Wedding Weekend Vibes" data-pt="Vibes do Nosso Fim de Semana">Our Wedding Weekend Vibes</h2>

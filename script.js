@@ -490,6 +490,10 @@ function createConfetti() {
 let currentSlide = 0;
 let galleryImages = [];
 
+// Airbnb Gallery Functions
+let currentAirbnbSlide = 0;
+let airbnbImages = [];
+
 async function initializeGallery() {
     // Get all images in gallery folder
     galleryImages = [];
@@ -499,6 +503,17 @@ async function initializeGallery() {
     
     console.log('Gallery images loaded:', galleryImages);
     loadCarouselImages();
+}
+
+async function initializeAirbnbGallery() {
+    // Get all images in airbnb folder (1-21)
+    airbnbImages = [];
+    for (let i = 1; i <= 21; i++) {
+        airbnbImages.push(`images/airbnb/${i}.avif`);
+    }
+    
+    console.log('Airbnb images loaded:', airbnbImages);
+    loadAirbnbCarouselImages();
 }
 
 function loadCarouselImages() {
@@ -541,6 +556,44 @@ function loadCarouselImages() {
     addTouchSupport(track);
 }
 
+function loadAirbnbCarouselImages() {
+    const track = document.getElementById('airbnbCardSliderTrack');
+    
+    if (!track) return;
+    
+    // Clear existing content
+    track.innerHTML = '';
+    
+    // Always show 3 cards: prev, current, next
+    for (let i = 0; i < 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'airbnb-photo-card';
+        card.id = `airbnb-card-${i}`;
+        
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        
+        card.appendChild(img);
+        
+        // Add click handler for navigation
+        if (i === 0) {
+            card.addEventListener('click', () => moveAirbnbCardSlider(-1));
+        } else if (i === 2) {
+            card.addEventListener('click', () => moveAirbnbCardSlider(1));
+        } else {
+            card.addEventListener('click', () => openLightbox(img.src, img.alt));
+        }
+        
+        track.appendChild(card);
+    }
+    
+    // Update initial position
+    updateAirbnbCardSlider();
+    
+    // Add touch/swipe functionality
+    addAirbnbTouchSupport(track);
+}
+
 function moveCardSlider(direction) {
     currentSlide += direction;
     
@@ -551,6 +604,18 @@ function moveCardSlider(direction) {
     }
     
     updateCardSlider();
+}
+
+function moveAirbnbCardSlider(direction) {
+    currentAirbnbSlide += direction;
+    
+    if (currentAirbnbSlide >= airbnbImages.length) {
+        currentAirbnbSlide = 0;
+    } else if (currentAirbnbSlide < 0) {
+        currentAirbnbSlide = airbnbImages.length - 1;
+    }
+    
+    updateAirbnbCardSlider();
 }
 
 function goToCardSlide(index) {
@@ -586,6 +651,37 @@ function updateCardSlider() {
         console.log(`Card ${i}: imageIndex ${imageIndex}, src: ${galleryImages[imageIndex]}`);
         img.src = galleryImages[imageIndex];
         img.alt = `Wedding Photo ${imageIndex + 1}`;
+    }
+}
+
+function updateAirbnbCardSlider() {
+    console.log('Updating airbnb card slider - currentAirbnbSlide:', currentAirbnbSlide, 'total images:', airbnbImages.length);
+    
+    // Update the 3 visible cards
+    for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`airbnb-card-${i}`);
+        if (!card) continue;
+        
+        const img = card.querySelector('img');
+        let imageIndex;
+        
+        if (i === 0) {
+            // Previous image
+            imageIndex = currentAirbnbSlide === 0 ? airbnbImages.length - 1 : currentAirbnbSlide - 1;
+            card.className = 'airbnb-photo-card side';
+        } else if (i === 1) {
+            // Current image (center)
+            imageIndex = currentAirbnbSlide;
+            card.className = 'airbnb-photo-card center';
+        } else {
+            // Next image
+            imageIndex = currentAirbnbSlide === airbnbImages.length - 1 ? 0 : currentAirbnbSlide + 1;
+            card.className = 'airbnb-photo-card side';
+        }
+        
+        console.log(`Airbnb Card ${i}: imageIndex ${imageIndex}, src: ${airbnbImages[imageIndex]}`);
+        img.src = airbnbImages[imageIndex];
+        img.alt = `Airbnb Photo ${imageIndex + 1}`;
     }
 }
 
@@ -637,6 +733,66 @@ function addTouchSupport(element) {
             } else {
                 // Swiped right - go to previous
                 moveCardSlider(-1);
+            }
+        }
+        
+        // Reset values
+        startX = 0;
+        startY = 0;
+        endX = 0;
+        endY = 0;
+        isScrolling = false;
+    }, { passive: true });
+}
+
+// Touch/Swipe Support for Airbnb Gallery
+function addAirbnbTouchSupport(element) {
+    let startX = 0;
+    let startY = 0;
+    let endX = 0;
+    let endY = 0;
+    let isScrolling = false;
+    
+    element.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isScrolling = false;
+    }, { passive: true });
+    
+    element.addEventListener('touchmove', function(e) {
+        if (!startX || !startY) return;
+        
+        endX = e.touches[0].clientX;
+        endY = e.touches[0].clientY;
+        
+        const diffX = Math.abs(startX - endX);
+        const diffY = Math.abs(startY - endY);
+        
+        // Determine if user is scrolling vertically
+        if (diffY > diffX && diffY > 10) {
+            isScrolling = true;
+        }
+        
+        // Prevent default only for horizontal swipes
+        if (!isScrolling && diffX > 10) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    
+    element.addEventListener('touchend', function(e) {
+        if (!startX || !startY || isScrolling) return;
+        
+        const diffX = startX - endX;
+        const diffY = Math.abs(startY - endY);
+        
+        // Only trigger swipe if horizontal movement is greater than vertical
+        if (Math.abs(diffX) > diffY && Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+                // Swiped left - go to next
+                moveAirbnbCardSlider(1);
+            } else {
+                // Swiped right - go to previous
+                moveAirbnbCardSlider(-1);
             }
         }
         
@@ -1020,8 +1176,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize collapsible sections
     initializeCollapsibleSections();
     
-    // Initialize gallery lightbox
+    // Initialize gallery when page loads
     initializeGallery();
+    
+    // Initialize airbnb gallery when page loads
+    initializeAirbnbGallery();
     
     // Initialize checkbox positioning
     initializeCheckboxPositions();
@@ -1044,14 +1203,22 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Add smooth parallax effect to all background sections
     let ticking = false;
+    let isMobile = window.innerWidth <= 768;
+    
+    // Update mobile detection on resize
+    window.addEventListener('resize', () => {
+        isMobile = window.innerWidth <= 768;
+    });
     
     function updateParallax() {
         const scrolled = window.pageYOffset;
+        const parallaxSpeed = isMobile ? 0.3 : 0.5; // Slower on mobile for better performance
         
         // Hero section parallax
         const hero = document.querySelector('.hero-background');
         if (hero) {
-            hero.style.transform = `translate3d(0, ${scrolled * 0.5}px, 0)`;
+            const transform = `translate3d(0, ${scrolled * parallaxSpeed}px, 0)`;
+            hero.style.transform = transform;
         }
         
         // Details section parallax (HTML img)
@@ -1059,7 +1226,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (detailsHero) {
             const sectionOffset = document.querySelector('.details-section').offsetTop;
             const relativeScroll = scrolled - sectionOffset;
-            detailsHero.style.transform = `translate3d(0, ${relativeScroll * 0.5}px, 0)`;
+            const transform = `translate3d(0, ${relativeScroll * parallaxSpeed}px, 0)`;
+            detailsHero.style.transform = transform;
         }
         
         // RSVP section parallax (HTML img)
@@ -1067,7 +1235,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (rsvpHero) {
             const sectionOffset = document.querySelector('.fun-rsvp-section').offsetTop;
             const relativeScroll = scrolled - sectionOffset;
-            rsvpHero.style.transform = `translate3d(0, ${relativeScroll * 0.5}px, 0)`;
+            const transform = `translate3d(0, ${relativeScroll * parallaxSpeed}px, 0)`;
+            rsvpHero.style.transform = transform;
+        }
+        
+        // Music section parallax (HTML img)
+        const musicHero = document.querySelector('.music-section .hero-background');
+        if (musicHero) {
+            const sectionOffset = document.querySelector('.music-section').offsetTop;
+            const relativeScroll = scrolled - sectionOffset;
+            const transform = `translate3d(0, ${relativeScroll * parallaxSpeed}px, 0)`;
+            musicHero.style.transform = transform;
         }
         
         ticking = false;

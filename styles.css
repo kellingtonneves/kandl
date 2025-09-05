@@ -286,6 +286,9 @@ body {
     object-position: center;
     transform: translateZ(0);
     will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
 }
 
 .hero-overlay {
@@ -419,6 +422,11 @@ section {
 }
 
 .story-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.airbnb-content {
     max-width: 800px;
     margin: 0 auto;
 }
@@ -738,6 +746,149 @@ section {
     font-style: italic;
 }
 
+/* Airbnb Gallery Styles */
+.airbnb-gallery {
+    margin: 40px 0;
+}
+
+.airbnb-gallery-container {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.airbnb-card-slider {
+    overflow: visible;
+    border-radius: 20px;
+    padding: 0;
+}
+
+.airbnb-card-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 40px 20px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.airbnb-photo-card {
+    flex: 0 0 auto;
+    width: 300px;
+    height: 200px;
+    border-radius: 15px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    background: white;
+}
+
+.airbnb-photo-card.center {
+    transform: scale(1.1);
+    z-index: 3;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.airbnb-photo-card.side {
+    transform: scale(0.9);
+    opacity: 0.7;
+    z-index: 1;
+}
+
+.airbnb-photo-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.airbnb-photo-card:hover img {
+    transform: scale(1.05);
+}
+
+.airbnb-carousel-controls {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(100% + 120px);
+    left: -60px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.airbnb-carousel-btn {
+    pointer-events: all;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.airbnb-carousel-btn:hover {
+    background: white;
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.airbnb-carousel-btn svg {
+    width: 20px;
+    height: 20px;
+    color: var(--primary-teal);
+}
+
+@media (max-width: 768px) {
+    .airbnb-gallery-container {
+        padding: 0 15px;
+    }
+    
+    .airbnb-carousel-controls {
+        width: calc(100% + 80px);
+        left: -40px;
+    }
+    
+    .airbnb-card-track {
+        gap: 20px;
+        padding: 30px 15px;
+    }
+    
+    .airbnb-photo-card {
+        width: 250px;
+        height: 180px;
+    }
+    
+    .airbnb-carousel-btn {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .airbnb-carousel-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .airbnb-card-track {
+        gap: 15px;
+        padding: 20px 10px;
+    }
+    
+    .airbnb-photo-card {
+        width: 200px;
+        height: 150px;
+    }
+}
+
 /* Gallery Section */
 .gallery-section {
     background: var(--sage-green);
@@ -748,6 +899,44 @@ section {
 .music-section {
     background: var(--primary-teal);
     padding: 100px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.music-section .hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.music-section .hero-bg-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+}
+
+.music-section .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 108, 109, 0.8);
+    z-index: 1;
+}
+
+.music-section .container {
+    position: relative;
+    z-index: 2;
 }
 
 .music-content {
@@ -1003,6 +1192,7 @@ section {
 
 .airbnb-info {
     margin-bottom: 80px;
+    overflow: visible;
 }
 
 .airbnb-section {
@@ -1015,21 +1205,30 @@ section {
 }
 
 .airbnb-section.collapsible .subsection-header {
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 25px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    margin-bottom: 15px;
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+cursor: pointer;
+display: flex;
+flex-direction: column;
+background: rgba(255, 255, 255, 0.1);
+backdrop-filter: blur(15px);
+border-radius: 15px;
+padding: 20px 25px;
+margin-bottom: 15px;
+transition: all 0.3s ease;
+border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.subsection-header-top {
+display: flex;
+justify-content: space-between;
+align-items: center;
+width: 100%;
 }
 
 .airbnb-section.collapsible .subsection-header:hover {
+background: rgba(255, 255, 255, 0.15);
+border: 1px solid rgba(255, 255, 255, 0.25);
+transform: translateY(-2px);
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid rgba(255, 255, 255, 0.25);
     transform: translateY(-2px);
@@ -1060,26 +1259,26 @@ section {
 .section-content {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease;
+    transition: max-height 0.5s ease;
+    padding-top: 0;
+    margin-top: 20px;
 }
 
 .airbnb-section.collapsible .section-content.expanded {
     max-height: none;
+    padding-top: 25px;
+    padding-bottom: 30px;
+    margin-bottom: 20px;
+    overflow: visible;
 }
 
-.section-content-container {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 20px;
-    padding: 30px;
-    margin-top: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
 
 .rules-title {
-    font-size: 1.3rem;
-    font-weight: 600;
+font-size: 1.3rem;
+font-weight: 600;
+color: #ffffff;
+margin: 0 0 20px 0;
+text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     color: #ffffff;
     margin: 0 0 20px 0;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -1491,12 +1690,12 @@ textarea.form-field-error,
 
 .card-slider-container {
     position: relative;
-    max-width: 1200px;
+    max-width: 800px;
     margin: 0 auto;
 }
 
 .card-slider-wrapper {
-    overflow: hidden;
+    overflow: visible;
     border-radius: 20px;
     padding: 0;
 }
@@ -2416,6 +2615,150 @@ html, body {
 
 * {
     max-width: 100%;
+}
+
+/* Gift Section */
+.gift-section {
+    padding: 80px 0;
+    background: var(--sage-green);
+    position: relative;
+}
+
+.gift-content {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.gift-section .section-header h2 {
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.gift-intro {
+    font-size: 1.3rem;
+    color: white;
+    margin-bottom: 40px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.gift-text {
+    font-size: 1.1rem;
+    color: white;
+    margin-bottom: 25px;
+    line-height: 1.7;
+}
+
+.gift-text.suggestions {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    margin-top: 10px;
+}
+
+.gift-highlight {
+    font-size: 1.4rem;
+    color: white;
+    font-weight: 600;
+    margin: 40px 0;
+    font-style: italic;
+    position: relative;
+}
+
+.gift-highlight::before,
+.gift-highlight::after {
+    content: '✨';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+}
+
+.gift-highlight::before {
+    left: -40px;
+}
+
+.gift-highlight::after {
+    right: -40px;
+}
+
+.gift-suggestions {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 40px;
+    margin: 40px 0;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.suggestions-intro {
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.suggestions-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.suggestions-list li {
+    font-size: 1.1rem;
+    color: white;
+    margin: 15px 0;
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    border-left: 4px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.suggestions-list li:hover {
+    transform: translateX(10px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.gift-footer {
+    font-size: 1rem;
+    color: white;
+    margin-top: 30px;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .gift-content {
+        padding: 0 20px;
+    }
+    
+    .gift-intro {
+        font-size: 1.1rem;
+    }
+    
+    .gift-text {
+        font-size: 1rem;
+    }
+    
+    .gift-highlight {
+        font-size: 1.2rem;
+        margin: 30px 0;
+    }
+    
+    .gift-highlight::before,
+    .gift-highlight::after {
+        display: none;
+    }
+    
+    .gift-suggestions {
+        padding: 25px 20px;
+        margin: 30px 0;
+    }
+    
+    .suggestions-list li {
+        font-size: 1rem;
+        padding: 12px 15px;
+    }
 }
 
 /* Hidden class for language modal */
