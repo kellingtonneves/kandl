@@ -1306,6 +1306,15 @@ async function handleRSVPSubmission(event) {
             body: JSON.stringify(rsvpData)
         });
         
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Server returned non-JSON response');
+        }
+        
         const result = await response.json();
         
         if (result.success) {
@@ -1375,6 +1384,15 @@ async function handleNotGoingSubmission(event) {
             },
             body: JSON.stringify(notGoingData)
         });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Server returned non-JSON response');
+        }
         
         const result = await response.json();
         
