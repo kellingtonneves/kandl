@@ -1,9 +1,11 @@
 const express = require('express');
-const cors = require('cors');
 const bodyParser = require('body-parser');
-const fs = require('fs').promises;
-const fsSync = require('fs');
+const cors = require('cors');
+const fs = require('fs');
 const path = require('path');
+const { google } = require('googleapis');
+const axios = require('axios');
+const archiver = require('archiver');
 require('dotenv').config();
 
 const app = express();
@@ -13,8 +15,110 @@ const PORT = process.env.PORT || 3000;
 const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || 'your_spotify_client_id_here';
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET || 'your_spotify_client_secret_here';
 
+// Google Sheets API configuration
+const RSVP_GOING_SHEET_ID = process.env.RSVP_GOING_SHEET_ID;
+const RSVP_NOT_GOING_SHEET_ID = process.env.RSVP_NOT_GOING_SHEET_ID;
+const MUSIC_REQUESTS_SHEET_ID = process.env.MUSIC_REQUESTS_SHEET_ID;
+
 console.log('Spotify Client ID:', SPOTIFY_CLIENT_ID ? 'Loaded' : 'Missing');
 console.log('Spotify Client Secret:', SPOTIFY_CLIENT_SECRET ? 'Loaded' : 'Missing');
+console.log('Google Sheets Service Account:', 'Configured');
+
+// Initialize Google Sheets API with service account
+const auth = new google.auth.GoogleAuth({
+    keyFile: path.join(__dirname, 'home-assistant-467518-643d50545a96.json'),
+    scopes: ['https://www.googleapis.com/auth/spreadsheets']
+});
+const sheets = google.sheets({ version: 'v4', auth });
+
+// Google Sheets helper functions
+async function appendToSheet(sheetId, range, values) {
+    try {
+        const response = await sheets.spreadsheets.values.append({
+            spreadsheetId: sheetId,
+            range: range,
+            valueInputOption: 'USER_ENTERED',
+            resource: {
+                values: [values]
+            }
+        });
+        console.log(`Successfully saved to Google Sheet ${sheetId}:`, values);
+        return response.data;
+    } catch (error) {
+        console.error('Error appending to Google Sheet:', error);
+        throw error;
+    }
+}
+
+async function saveRSVPGoing(data) {
+    try {
+        const values = [
+            data.id,
+            data.timestamp,
+            data.guestNames,
+            data.partySize,
+            data.accommodation,
+            data.ipAddress,
+            data.foodPreferences,
+            data.additionalNotes
+        ];
+        await appendToSheet(RSVP_GOING_SHEET_ID, 'A:H', values);
+        
+        // Also save to JSON as backup
+        const rsvpData = readRSVPGoing();
+        rsvpData.push(data);
+        writeRSVPGoing(rsvpData);
+        
+        return { success: true };
+    } catch (error) {
+        console.error('Error saving RSVP Going:', error);
+        throw error;
+    }
+}
+
+async function saveRSVPNotGoing(data) {
+    try {
+        const values = [
+            data.id,
+            data.timestamp,
+            data.guestNames,
+            data.reason,
+            data.message
+        ];
+        await appendToSheet(RSVP_NOT_GOING_SHEET_ID, 'A:E', values);
+        
+        // Also save to JSON as backup
+        const rsvpData = readRSVPNotGoing();
+        rsvpData.push(data);
+        writeRSVPNotGoing(rsvpData);
+        
+        return { success: true };
+    } catch (error) {
+        console.error('Error saving RSVP Not Going:', error);
+        throw error;
+    }
+}
+
+async function saveMusicRequest(data) {
+    try {
+        const values = [
+            data.songName,
+            data.guestName,
+            data.timestamp
+        ];
+        await appendToSheet(MUSIC_REQUESTS_SHEET_ID, 'A:C', values);
+        
+        // Also save to JSON as backup
+        const musicData = readMusicRequests();
+        musicData.push(data);
+        writeMusicRequests(musicData);
+        
+        return { success: true };
+    } catch (error) {
+        console.error('Error saving music request:', error);
+        throw error;
+    }
+}
 
 let spotifyToken = null;
 let tokenExpiry = null;
@@ -137,18 +241,26 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Serve static files (your wedding website)
 app.use(express.static('.'));
 
-// Path to store music requests
+// JSON backup file paths
 const MUSIC_REQUESTS_FILE = path.join(__dirname, 'music-requests.json');
+const RSVP_GOING_FILE = path.join(__dirname, 'rsvp-going.json');
+const RSVP_NOT_GOING_FILE = path.join(__dirname, 'rsvp-not-going.json');
 
-// Initialize music requests file if it doesn't exist
-if (!fsSync.existsSync(MUSIC_REQUESTS_FILE)) {
-    fsSync.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify([], null, 2));
+// Initialize JSON backup files if they don't exist
+if (!fs.existsSync(MUSIC_REQUESTS_FILE)) {
+    fs.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify([], null, 2));
+}
+if (!fs.existsSync(RSVP_GOING_FILE)) {
+    fs.writeFileSync(RSVP_GOING_FILE, JSON.stringify([], null, 2));
+}
+if (!fs.existsSync(RSVP_NOT_GOING_FILE)) {
+    fs.writeFileSync(RSVP_NOT_GOING_FILE, JSON.stringify([], null, 2));
 }
 
-// Helper function to read music requests
+// Helper functions for JSON backup files
 function readMusicRequests() {
     try {
-        const data = fsSync.readFileSync(MUSIC_REQUESTS_FILE, 'utf8');
+        const data = fs.readFileSync(MUSIC_REQUESTS_FILE, 'utf8');
         return JSON.parse(data);
     } catch (error) {
         console.error('Error reading music requests:', error);
@@ -156,10 +268,9 @@ function readMusicRequests() {
     }
 }
 
-// Helper function to write music requests
 function writeMusicRequests(requests) {
     try {
-        fsSync.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify(requests, null, 2));
+        fs.writeFileSync(MUSIC_REQUESTS_FILE, JSON.stringify(requests, null, 2));
         return true;
     } catch (error) {
         console.error('Error writing music requests:', error);
@@ -167,10 +278,50 @@ function writeMusicRequests(requests) {
     }
 }
 
+function readRSVPGoing() {
+    try {
+        const data = fs.readFileSync(RSVP_GOING_FILE, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        console.error('Error reading RSVP going:', error);
+        return [];
+    }
+}
+
+function writeRSVPGoing(responses) {
+    try {
+        fs.writeFileSync(RSVP_GOING_FILE, JSON.stringify(responses, null, 2));
+        return true;
+    } catch (error) {
+        console.error('Error writing RSVP going:', error);
+        return false;
+    }
+}
+
+function readRSVPNotGoing() {
+    try {
+        const data = fs.readFileSync(RSVP_NOT_GOING_FILE, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        console.error('Error reading RSVP not going:', error);
+        return [];
+    }
+}
+
+function writeRSVPNotGoing(responses) {
+    try {
+        fs.writeFileSync(RSVP_NOT_GOING_FILE, JSON.stringify(responses, null, 2));
+        return true;
+    } catch (error) {
+        console.error('Error writing RSVP not going:', error);
+        return false;
+    }
+}
+
 // API Routes
 
 // POST /api/music-request - Submit a new music request
-app.post('/api/music-request', (req, res) => {
+app.post('/api/music-request', async (req, res) => {
     const { songName, guestName, timestamp } = req.body;
     
     if (!songName || songName.trim() === '') {
@@ -180,50 +331,83 @@ app.post('/api/music-request', (req, res) => {
         });
     }
 
-    const musicRequests = readMusicRequests();
-    
     const newRequest = {
-        id: Date.now().toString(),
         songName: songName.trim(),
         guestName: guestName ? guestName.trim() : 'Anonymous',
-        timestamp: timestamp || new Date().toISOString(),
-        submittedAt: new Date().toISOString()
+        timestamp: timestamp || new Date().toISOString()
     };
 
-    musicRequests.push(newRequest);
-    
-    if (writeMusicRequests(musicRequests)) {
+    try {
+        await saveMusicRequest(newRequest);
         console.log(`New music request: "${newRequest.songName}" from ${newRequest.guestName}`);
         res.json({ 
             success: true, 
             message: 'Music request submitted successfully!',
             request: newRequest
         });
-    } else {
-        res.status(500).json({ 
-            success: false, 
-            message: 'Failed to save music request' 
+    } catch (error) {
+        console.error('Error saving music request to Google Sheets:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to save music request'
         });
     }
 });
 
 // GET /api/music-requests - Get all music requests (for admin access)
-app.get('/api/music-requests', (req, res) => {
-    const musicRequests = readMusicRequests();
-    res.json({ 
-        success: true, 
-        requests: musicRequests,
-        total: musicRequests.length
-    });
+app.get('/api/music-requests', async (req, res) => {
+    try {
+        const response = await sheets.spreadsheets.values.get({
+            spreadsheetId: MUSIC_REQUESTS_SHEET_ID,
+            range: 'A:C'
+        });
+        
+        const rows = response.data.values || [];
+        const requests = rows.slice(1).map(row => ({
+            songName: row[0] || '',
+            guestName: row[1] || '',
+            timestamp: row[2] || ''
+        }));
+        
+        res.json({ 
+            success: true, 
+            requests: requests 
+        });
+    } catch (error) {
+        console.error('Error reading music requests from Google Sheets:', error);
+        // Fallback to JSON backup file
+        const musicRequests = readMusicRequests();
+        res.json({ 
+            success: true, 
+            requests: musicRequests 
+        });
+    }
 });
 
 // GET /api/music-requests/count - Get count of music requests
-app.get('/api/music-requests/count', (req, res) => {
-    const musicRequests = readMusicRequests();
-    res.json({ 
-        success: true, 
-        count: musicRequests.length
-    });
+app.get('/api/music-requests/count', async (req, res) => {
+    try {
+        const response = await sheets.spreadsheets.values.get({
+            spreadsheetId: MUSIC_REQUESTS_SHEET_ID,
+            range: 'A:C'
+        });
+        
+        const rows = response.data.values || [];
+        const count = Math.max(0, rows.length - 1); // Subtract 1 for header row
+        
+        res.json({ 
+            success: true, 
+            count: count 
+        });
+    } catch (error) {
+        console.error('Error reading music requests count from Google Sheets:', error);
+        // Fallback to JSON backup file
+        const musicRequests = readMusicRequests();
+        res.json({ 
+            success: true, 
+            count: musicRequests.length 
+        });
+    }
 });
 
 // GET /api/search-songs - Search songs using Spotify API
@@ -290,7 +474,7 @@ async function saveRSVPResponses(responses, attending = 'yes') {
 // RSVP API endpoints
 app.post('/api/rsvp', async (req, res) => {
     try {
-        const { guestNames, partySize, foodPreferences, additionalNotes, attending, reason, message } = req.body;
+        const { guestNames, partySize, accommodation, foodPreferences, additionalNotes, attending, reason, message } = req.body;
         
         if (!guestNames || (!partySize && partySize !== 0)) {
             return res.status(400).json({ 
@@ -309,16 +493,27 @@ app.post('/api/rsvp', async (req, res) => {
         };
 
         if (attending === 'no') {
-            rsvpEntry.reason = reason ? reason.trim() : '';
-            rsvpEntry.message = message ? message.trim() : '';
+            const notGoingData = {
+                id: rsvpEntry.id,
+                timestamp: rsvpEntry.timestamp,
+                guestNames: rsvpEntry.guestNames,
+                reason: reason ? reason.trim() : '',
+                message: message ? message.trim() : ''
+            };
+            await saveRSVPNotGoing(notGoingData);
         } else {
-            rsvpEntry.foodPreferences = foodPreferences ? foodPreferences.trim() : '';
-            rsvpEntry.additionalNotes = additionalNotes ? additionalNotes.trim() : '';
+            const goingData = {
+                id: rsvpEntry.id,
+                timestamp: rsvpEntry.timestamp,
+                guestNames: rsvpEntry.guestNames,
+                partySize: rsvpEntry.partySize,
+                accommodation: accommodation === 'airbnb-retreat' ? 'Airbnb Retreat' : 'Own Arrangements',
+                ipAddress: rsvpEntry.ipAddress,
+                foodPreferences: foodPreferences ? foodPreferences.trim() : '',
+                additionalNotes: additionalNotes ? additionalNotes.trim() : ''
+            };
+            await saveRSVPGoing(goingData);
         }
-
-        const responses = await loadRSVPResponses(attending);
-        responses.push(rsvpEntry);
-        await saveRSVPResponses(responses, attending);
         
         console.log('New RSVP received:', rsvpEntry);
         
@@ -339,24 +534,85 @@ app.post('/api/rsvp', async (req, res) => {
 
 app.get('/api/rsvp-going', async (req, res) => {
     try {
-        const data = await fs.readFile(GOING_FILE, 'utf8');
-        const responses = JSON.parse(data);
+        const response = await sheets.spreadsheets.values.get({
+            spreadsheetId: RSVP_GOING_SHEET_ID,
+            range: 'A:H'
+        });
+        
+        const rows = response.data.values || [];
+        const responses = rows.slice(1).map(row => ({
+            id: row[0] || '',
+            timestamp: row[1] || '',
+            guestNames: row[2] || '',
+            partySize: parseInt(row[3]) || 0,
+            accommodation: row[4] || '',
+            ipAddress: row[5] || '',
+            foodPreferences: row[6] || '',
+            additionalNotes: row[7] || ''
+        }));
+        
         res.json({ success: true, responses });
     } catch (error) {
-        console.error('Error loading going RSVPs:', error);
-        res.json({ success: true, responses: [] });
+        console.error('Error reading RSVP going from Google Sheets:', error);
+        // Fallback to JSON backup file
+        const goingResponses = readRSVPGoing();
+        res.json({ success: true, responses: goingResponses });
     }
 });
 
 app.get('/api/rsvp-not-going', async (req, res) => {
     try {
-        const data = await fs.readFile(NOT_GOING_FILE, 'utf8');
-        const responses = JSON.parse(data);
+        const response = await sheets.spreadsheets.values.get({
+            spreadsheetId: RSVP_NOT_GOING_SHEET_ID,
+            range: 'A:E'
+        });
+        
+        const rows = response.data.values || [];
+        const responses = rows.slice(1).map(row => ({
+            id: row[0] || '',
+            timestamp: row[1] || '',
+            guestNames: row[2] || '',
+            reason: row[3] || '',
+            message: row[4] || ''
+        }));
+        
         res.json({ success: true, responses });
     } catch (error) {
-        console.error('Error loading not going RSVPs:', error);
-        res.json({ success: true, responses: [] });
+        console.error('Error reading RSVP not going from Google Sheets:', error);
+        // Fallback to JSON backup file
+        const notGoingResponses = readRSVPNotGoing();
+        res.json({ success: true, responses: notGoingResponses });
     }
+});
+
+// Download all backup files as ZIP
+app.get('/api/download-all-backups', (req, res) => {
+    const archive = archiver('zip', {
+        zlib: { level: 9 } // Maximum compression
+    });
+    
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0];
+    const filename = `wedding-backups-${timestamp}.zip`;
+    
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    
+    archive.pipe(res);
+    
+    // Add each backup file to the archive if it exists
+    const backupFiles = [
+        { file: MUSIC_REQUESTS_FILE, name: 'music-requests.json' },
+        { file: RSVP_GOING_FILE, name: 'rsvp-going.json' },
+        { file: RSVP_NOT_GOING_FILE, name: 'rsvp-not-going.json' }
+    ];
+    
+    backupFiles.forEach(({ file, name }) => {
+        if (fs.existsSync(file)) {
+            archive.file(file, { name });
+        }
+    });
+    
+    archive.finalize();
 });
 
 // Root route - serve the wedding website
@@ -364,11 +620,10 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Initialize RSVP files and start server
-initializeRSVPFiles().then(() => {
-    app.listen(PORT, () => {
-        console.log(`🎵 Wedding website backend running on http://localhost:${PORT}`);
-        console.log(`📁 Music requests will be saved to: ${MUSIC_REQUESTS_FILE}`);
-        console.log(`📝 RSVP responses will be saved to: ${GOING_FILE} and ${NOT_GOING_FILE}`);
-    });
+// Start server
+app.listen(PORT, () => {
+    console.log(`🎵 Wedding website backend running on http://localhost:${PORT}`);
+    console.log(`📊 Music requests will be saved to Google Sheets: ${MUSIC_REQUESTS_SHEET_ID}`);
+    console.log(`📝 RSVP Going responses will be saved to Google Sheets: ${RSVP_GOING_SHEET_ID}`);
+    console.log(`📝 RSVP Not Going responses will be saved to Google Sheets: ${RSVP_NOT_GOING_SHEET_ID}`);
 });

@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "home-assistant-467518",
+  "private_key_id": "643d50545a96c38c170c5b46c0c15f0dd61438eb",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDKSJxh97cZgbrW\nUj9do9Vhh26dq2TbLG/QZb8Tu6OYeXeZ6FGr7ZcYxgYp3GJRbW6lLzb+NZsYtLz6\nlPOOgFEt20Ti5urrb6qhIXlStta5J8UTyJkpSXJOA4eOk/5KGDrHA5Mf5tIkxSLE\nUo0DkLfszT2blx1lGpeVPutU3BUZ526adPl3AXEbKn3/KZaObO3P0/AiLoiwS0qB\nOBRXpAOd/HPi+zTaLDouB+5giYywA1kZt5Ve4wwl4p4emtAIohc6kQgf+pvxyo2z\nCD0bDXXHmKx6wY9zfsUlna/EqeTs7aY7pYkgHrlM9LPFDNeg28bJ6uzEPczr88fN\nzgZN9fr5AgMBAAECggEAGCUDmYP2VHKSKQvHKXepPAtsziALmUecDw1d+c5/T+9L\nsdCzkuh4jQnx6WQ3Tg3YU5onn78pRJEqL2TBD4TMa8NM3SJ/7ts0zCfRMejGB3Ky\nSNK8SVvNa3drYj7S7ugmd+O612d3NNFc/X72+vJ2qaqzzFMEvLEoX7WTZF0inaU2\nS4iHRrghw6JtAWo3baICrhLhzyeTaeg92/1GRAfeJMs+0biWhHbslkpruNZbEF3s\nA02MstqeYgkT4IfsDH97H523IbbqmxnxMVWCOVvjwwuhyG/Z7euhqc08gFB7U2Ct\nSg3o+5xx8A/EM4U5rEXmEDZgbJy/StM9F4CkXrUfqwKBgQDp9QkCGhXV0JjzLFmL\n3hHPJayuQDiFe9taZOPb6OvtYtb3KLE47LOGn7PSuHP4TRgbUnkK/7wYYx6H+use\nrVMx9nf93e5soD8jYONBFDLwomOMlx3B0CZU5hq6uVu2vKIwa2vEhV8u14VhkLQb\n35Pp4P6xq4C76BHYGuEME8oz+wKBgQDdV58GdT0k7bfkh+2VCx+x/q7QD19KSVga\nxyenzkqUXljUriJgsImR7ECR8/k990Ae1BIlwieVJQLTRsJHU6IIQ26kuj/ALhnD\np3RxCxaAy34LQM6D5bIWwr8dPxyDk197rh5XoDdAWaj51afwzdhe1DFYCxHc6a8u\nS8xN+m/mmwKBgCclnypA3yJ10wHti9ZBhE1bCnfluw9q2BtaAl6LrN59yWZ14qGZ\nybhfBKHfx1fm3n/D3wkeHYUfIL60F598dQ1JJm7OMdTvQ2FSFvSOwq9NHMcrigki\nISfXkOVpmpULH0Bm2RN7FaAq4+Cda+W2FXPu9+8WuWW3wTSd2sZAkXb9AoGBAIj6\nptGqUHLAIuPtMxzfy3euM6VTPheNGFdKFMKGqiTz1mmYcnIADsMdwEATCpZMo4Pw\nnmJ7q19jjkIOMkFOAqK2iIytLrLSVON+iFNFF2IRjSmNq8B4sCPh1cBVxGGxHJBA\nC0sTPd43HpmuncYqvdLB4t+nyiA7BkzSX9eKOyItAoGALYRYX207mGkilUb7jTkW\nN/baz5Aiv8w+Bq81F1TJ/V/t3DL65yF2k0VKKsiLANtqpqCSLDXe5OAEGiNqUhkR\n9GiLmWy1TXnp40R2jeP+XMX3ctFR9h4XHZzfNcG4BD1+uAovmaL+HDLcYTMV9ASc\n7KVosrp05zKakLv64QwqpS8=\n-----END PRIVATE KEY-----\n",
+  "client_email": "sheets-service-account@home-assistant-467518.iam.gserviceaccount.com",
+  "client_id": "110599988957747431905",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/sheets-service-account%40home-assistant-467518.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

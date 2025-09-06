@@ -149,6 +149,7 @@ body {
     top: 0;
     left: 0;
     width: 100%;
+    height: 60px;
     background: var(--primary-teal);
     backdrop-filter: blur(10px);
     z-index: 1000;
@@ -162,6 +163,7 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 30px;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1187,7 +1189,7 @@ section {
 /* Airbnb Section */
 .accommodation-section {
     background: var(--sage-green);
-    padding: 100px 0;
+    padding: 100px 0 50px 0;
 }
 
 .airbnb-info {
@@ -1211,8 +1213,7 @@ flex-direction: column;
 background: rgba(255, 255, 255, 0.1);
 backdrop-filter: blur(15px);
 border-radius: 15px;
-padding: 20px 25px;
-margin-bottom: 15px;
+padding: 15px 20px;
 transition: all 0.3s ease;
 border: 1px solid rgba(255, 255, 255, 0.15);
 }
@@ -2144,6 +2145,32 @@ textarea.form-field-error,
     font-size: 0.9rem;
 }
 
+.backup-downloads {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.download-btn {
+    background: var(--primary-teal);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.download-btn:hover {
+    background: #2c5f5f;
+    color: #ffffff;
+}
+
 .nav-logo {
     cursor: pointer;
     transition: transform 0.2s;
@@ -2408,24 +2435,118 @@ textarea.form-field-error,
     background: var(--primary-teal);
     color: white;
     text-align: center;
-    padding: 25px 0;
+    padding: 2px 0;
     position: relative;
     z-index: 10;
 }
 
 .footer p {
-    font-size: 1.1rem;
-    margin-bottom: 10px;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
 }
 
 .footer-sub {
     font-family: 'Great Vibes', cursive;
-    font-size: 1.8rem;
+    font-size: 1.4rem;
     color: var(--light-gray);
     font-weight: 400;
 }
 
 /* Mobile Responsiveness */
+@media (max-width: 1200px) {
+    .hamburger {
+        display: flex;
+        position: absolute;
+        left: 20px;
+        z-index: 2;
+    }
+
+    .nav-container {
+        padding: 0 20px;
+        position: relative;
+        justify-content: center;
+    }
+
+    .nav-left {
+        position: static;
+        gap: 20px;
+    }
+
+    .nav-brand {
+        position: static;
+        transform: none;
+    }
+
+    .nav-logo {
+        height: 50px;
+    }
+
+    .language-toggle {
+        position: absolute;
+        right: 20px;
+        z-index: 2;
+    }
+
+    .nav-menu {
+        position: fixed;
+        top: 70px;
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 70px);
+        background: var(--primary-teal);
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding-top: 50px;
+        transition: left 0.3s ease;
+        z-index: 1000;
+    }
+
+    .nav-menu.active {
+        left: 0;
+    }
+
+    .nav-link {
+        padding: 15px 0;
+        font-size: 1.2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        width: 80%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-container {
+        padding: 0 15px;
+    }
+
+    .nav-left {
+        gap: 15px;
+    }
+
+    .nav-logo {
+        height: 45px;
+    }
+
+    .language-toggle {
+        padding: 6px;
+    }
+
+    .flag-icon {
+        width: 18px;
+        height: 11px;
+    }
+
+    .hamburger {
+        padding: 4px;
+    }
+
+    .hamburger span {
+        width: 22px;
+        height: 2.5px;
+    }
+}
+
 @media (max-width: 768px) {
     .hero-content {
         flex-direction: column;

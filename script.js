@@ -193,9 +193,9 @@ const funMessages = {
         "Fine, you win this round... but we still love you! ❤️"
     ],
     pt: [
-        "Não! Tente novamente! 😏",
+        "Ops! Tente novamente! 😏",
         "Boa tentativa, mas queremos muito você lá! 😉",
-        "Pare de tentar escapar! Temos bolo! 🍰",
+        "Pare de tentar escapar! Teremos bolo! 🍰",
         "Isso está ficando ridículo... só diga sim! 😂",
         "Ok, você é persistente. Mas nós também! 💪",
         "Tá bom, você ganhou essa... mas ainda te amamos! ❤️"
@@ -265,7 +265,7 @@ function isOverlapping(x, y, width, height, yesRect, containerRect) {
 
 function handleNoCheck(event) {
     // Check if we've reached the 6th click
-    if (dodgeCount >= 5) {
+    if (dodgeCount >= 3) {
         // On 6th click, allow the checkbox to be checked and show final message
         const message = funMessages[currentLanguage][funMessages[currentLanguage].length - 1];
         const messageElement = document.getElementById('funMessage');
@@ -1417,6 +1417,25 @@ function clearFormTooltips() {
     });
 }
 
+// Hide RSVP section content after successful submission
+function hideRSVPSectionContent() {
+    // Hide all RSVP section elements except the confirmation message area
+    const elementsToHide = [
+        '.fun-intro',
+        '.fun-checkboxes-container', 
+        '#rsvpForm',
+        '#notGoingForm',
+        '#contactInfo'
+    ];
+    
+    elementsToHide.forEach(selector => {
+        const element = document.querySelector(selector);
+        if (element) {
+            element.style.display = 'none';
+        }
+    });
+}
+
 // Thank you message function
 function showThankYouMessage(message) {
     const funMessage = document.getElementById('funMessage');
@@ -1504,9 +1523,20 @@ async function handleRSVPSubmission(event) {
             // Show confetti
             createConfetti();
             
-            // Close the form and show thank you message in the main area
-            closeRSVPForm();
+            // Hide RSVP section content and show only confirmation message
+            hideRSVPSectionContent();
             showThankYouMessage(successMessage);
+            
+            // Scroll to the confirmation message
+            setTimeout(() => {
+                const funMessage = document.getElementById('funMessage');
+                if (funMessage) {
+                    funMessage.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                }
+            }, 100);
             
         } else {
             throw new Error(result.message || 'Submission failed');
@@ -1580,9 +1610,20 @@ async function handleNotGoingSubmission(event) {
                 ? "💙 Thank you for letting us know! We'll miss you but understand completely. We still love you! ❤️"
                 : "💙 Obrigado por nos avisar! Sentiremos sua falta, mas entendemos completamente. Ainda te amamos! ❤️";
             
-            // Close the form and show thank you message in the main area
-            closeNotGoingForm();
+            // Hide RSVP section content and show only confirmation message
+            hideRSVPSectionContent();
             showThankYouMessage(successMessage);
+            
+            // Scroll to the confirmation message
+            setTimeout(() => {
+                const funMessage = document.getElementById('funMessage');
+                if (funMessage) {
+                    funMessage.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                }
+            }, 100);
             
         } else {
             throw new Error(result.message || 'Submission failed');
@@ -1644,6 +1685,34 @@ function closeAdminPanel() {
     document.getElementById('adminPanel').style.display = 'none';
 }
 
+// Download all backup files as ZIP
+async function downloadAllBackups() {
+    try {
+        const response = await fetch('/api/download-all-backups');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        
+        // Generate filename with current date
+        const date = new Date().toISOString().split('T')[0];
+        a.download = `wedding-backups-${date}.zip`;
+        
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    } catch (error) {
+        console.error('Error downloading backup:', error);
+        alert('Error downloading backup files. Please try again.');
+    }
+}
+
 async function loadMusicRequests() {
     try {
         const response = await fetch('/api/music-requests');
@@ -1653,8 +1722,8 @@ async function loadMusicRequests() {
         if (data.success && data.requests.length > 0) {
             container.innerHTML = data.requests.map(request => `
                 <div class="admin-item">
-                    <strong>${request.guestName}</strong><br>
-                    <em>${request.songName}</em><br>
+                    <strong>${request.songName}</strong><br>
+                    <em>${request.guestName}</em><br>
                     <small>${new Date(request.timestamp).toLocaleString()}</small>
                 </div>
             `).join('');
@@ -1672,16 +1741,29 @@ async function loadGoingRSVPs() {
         const response = await fetch('/api/rsvp-going');
         const data = await response.json();
         
+        console.log('RSVP Going data:', data); // Debug log
+        
         const container = document.getElementById('goingRSVPsList');
         if (data.success && data.responses.length > 0) {
-            container.innerHTML = data.responses.map(rsvp => `
-                <div class="admin-item">
-                    <strong>${rsvp.guestNames}</strong> (${rsvp.partySize} people)<br>
-                    ${rsvp.foodPreferences ? `<em>Food: ${rsvp.foodPreferences}</em><br>` : ''}
-                    ${rsvp.additionalNotes ? `<em>Notes: ${rsvp.additionalNotes}</em><br>` : ''}
-                    <small>${new Date(rsvp.timestamp).toLocaleString()}</small>
-                </div>
-            `).join('');
+            const htmlContent = data.responses.map(rsvp => {
+                console.log('Processing RSVP:', rsvp); // Debug log
+                console.log('Party size value:', rsvp.partySize, 'Type:', typeof rsvp.partySize); // Debug log
+                const partySize = rsvp.partySize ? parseInt(rsvp.partySize) : 1; // Ensure it's a number
+                console.log('Final party size:', partySize); // Debug log
+                const htmlOutput = `
+                    <div class="admin-item">
+                        <strong>${rsvp.guestNames} (${partySize} ${partySize === 1 ? 'person' : 'people'})</strong><br>
+                        ${rsvp.accommodation ? `<em>Accommodation: ${rsvp.accommodation}</em><br>` : ''}
+                        ${rsvp.foodPreferences ? `<em>Food: ${rsvp.foodPreferences}</em><br>` : ''}
+                        ${rsvp.additionalNotes ? `<em>Notes: ${rsvp.additionalNotes}</em><br>` : ''}
+                        <small>${new Date(rsvp.timestamp).toLocaleString()}</small>
+                    </div>
+                `;
+                console.log('Generated HTML:', htmlOutput); // Debug log
+                return htmlOutput;
+            }).join('');
+            console.log('Final combined HTML:', htmlContent); // Debug log
+            container.innerHTML = htmlContent;
         } else {
             container.innerHTML = '<p>No going RSVPs yet.</p>';
         }
@@ -1700,7 +1782,7 @@ async function loadNotGoingRSVPs() {
         if (data.success && data.responses.length > 0) {
             container.innerHTML = data.responses.map(rsvp => `
                 <div class="admin-item">
-                    <strong>${rsvp.guestNames}</strong><br>
+                    <strong>${rsvp.guestNames}</strong> (1 person)<br>
                     ${rsvp.reason ? `<em>Reason: ${rsvp.reason}</em><br>` : ''}
                     ${rsvp.message ? `<em>Message: ${rsvp.message}</em><br>` : ''}
                     <small>${new Date(rsvp.timestamp).toLocaleString()}</small>
