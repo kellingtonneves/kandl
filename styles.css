@@ -1436,12 +1436,34 @@ textarea.form-field-error,
     padding: 25px;
 }
 
+.nearby-category {
+    margin-bottom: 30px;
+}
+
+.nearby-category:last-child {
+    margin-bottom: 0;
+}
+
 .category-title {
     font-size: 1.3rem;
     font-weight: 600;
     color: white;
     margin-bottom: 20px;
     font-family: 'Montserrat', sans-serif;
+}
+
+.rule-list {
+    list-style-type: disc;
+    padding-left: 25px;
+    margin: 0;
+}
+
+.rule-list li {
+    color: white;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    padding-left: 5px;
 }
 
 .amenity-list {
@@ -1692,11 +1714,11 @@ textarea.form-field-error,
 .card-slider-container {
     position: relative;
     max-width: 800px;
-    margin: 0 auto;
+    margin: 0 auto 20px auto;
 }
 
 .card-slider-wrapper {
-    overflow: visible;
+    overflow: hidden;
     border-radius: 20px;
     padding: 0;
 }
@@ -1801,8 +1823,8 @@ textarea.form-field-error,
     height: 24px;
     color: rgba(255, 255, 255, 0.9);
     stroke-width: 2;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
+
 
 .slider-indicators {
     display: flex;

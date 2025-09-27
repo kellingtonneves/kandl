@@ -494,6 +494,10 @@ let galleryImages = [];
 let currentAirbnbSlide = 0;
 let airbnbImages = [];
 
+// Bedroom Gallery Functions
+let currentBedroomSlide = 0;
+let bedroomImages = [];
+
 async function initializeGallery() {
     // Get all images in gallery folder
     galleryImages = [];
@@ -503,13 +507,27 @@ async function initializeGallery() {
     
     console.log('Gallery images loaded:', galleryImages);
     loadCarouselImages();
+    
+    // Initialize bedroom gallery
+    initializeBedroomGallery();
+}
+
+async function initializeBedroomGallery() {
+    // Get all bedroom images
+    bedroomImages = [];
+    for (let i = 1; i <= 12; i++) {
+        bedroomImages.push(`images/estate/bedrooms/${i}.avif`);
+    }
+    
+    console.log('Bedroom images loaded:', bedroomImages);
+    loadBedroomCarouselImages();
 }
 
 async function initializeAirbnbGallery() {
     // Get all images in airbnb folder (1-21)
     airbnbImages = [];
-    for (let i = 1; i <= 21; i++) {
-        airbnbImages.push(`images/airbnb/${i}.avif`);
+    for (let i = 1; i <= 17; i++) {
+        airbnbImages.push(`images/estate/${i}.webp`);
     }
     
     console.log('Airbnb images loaded:', airbnbImages);
@@ -556,6 +574,56 @@ function loadCarouselImages() {
     addTouchSupport(track);
 }
 
+function loadBedroomCarouselImages() {
+    const track = document.getElementById('bedroomSliderTrack');
+    
+    if (!track) return;
+    
+    // Clear existing content
+    track.innerHTML = '';
+    
+    // Always show 3 cards: prev, current, next
+    for (let i = 0; i < 3; i++) {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.id = `bedroom-card-${i}`;
+        
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        
+        card.appendChild(img);
+        
+        // Add click handler for navigation
+        if (i === 0) {
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                moveBedroomSlider(-1);
+            });
+        } else if (i === 2) {
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                moveBedroomSlider(1);
+            });
+        } else {
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                openLightbox(img.src, img.alt);
+            });
+        }
+        
+        track.appendChild(card);
+    }
+    
+    // Update initial position
+    updateBedroomSlider();
+    
+    // Add touch/swipe functionality
+    addBedroomTouchSupport(track);
+}
+
 function loadAirbnbCarouselImages() {
     const track = document.getElementById('airbnbCardSliderTrack');
     
@@ -567,7 +635,7 @@ function loadAirbnbCarouselImages() {
     // Always show 3 cards: prev, current, next
     for (let i = 0; i < 3; i++) {
         const card = document.createElement('div');
-        card.className = 'airbnb-photo-card';
+        card.className = 'photo-card';
         card.id = `airbnb-card-${i}`;
         
         const img = document.createElement('img');
@@ -577,11 +645,23 @@ function loadAirbnbCarouselImages() {
         
         // Add click handler for navigation
         if (i === 0) {
-            card.addEventListener('click', () => moveAirbnbCardSlider(-1));
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                moveAirbnbCardSlider(-1);
+            });
         } else if (i === 2) {
-            card.addEventListener('click', () => moveAirbnbCardSlider(1));
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                moveAirbnbCardSlider(1);
+            });
         } else {
-            card.addEventListener('click', () => openLightbox(img.src, img.alt));
+            card.addEventListener('click', (event) => {
+                event.stopPropagation();
+                event.preventDefault();
+                openLightbox(img.src, img.alt);
+            });
         }
         
         track.appendChild(card);
@@ -606,7 +686,29 @@ function moveCardSlider(direction) {
     updateCardSlider();
 }
 
-function moveAirbnbCardSlider(direction) {
+function moveBedroomSlider(direction, event) {
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    
+    currentBedroomSlide += direction;
+    
+    if (currentBedroomSlide >= bedroomImages.length) {
+        currentBedroomSlide = 0;
+    } else if (currentBedroomSlide < 0) {
+        currentBedroomSlide = bedroomImages.length - 1;
+    }
+    
+    updateBedroomSlider();
+}
+
+function moveAirbnbCardSlider(direction, event) {
+    if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }
+    
     currentAirbnbSlide += direction;
     
     if (currentAirbnbSlide >= airbnbImages.length) {
@@ -654,6 +756,37 @@ function updateCardSlider() {
     }
 }
 
+function updateBedroomSlider() {
+    console.log('Updating bedroom slider - currentBedroomSlide:', currentBedroomSlide, 'total images:', bedroomImages.length);
+    
+    // Update the 3 visible cards
+    for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`bedroom-card-${i}`);
+        if (!card) continue;
+        
+        const img = card.querySelector('img');
+        let imageIndex;
+        
+        if (i === 0) {
+            // Previous image
+            imageIndex = currentBedroomSlide === 0 ? bedroomImages.length - 1 : currentBedroomSlide - 1;
+            card.className = 'photo-card side';
+        } else if (i === 1) {
+            // Current image (center)
+            imageIndex = currentBedroomSlide;
+            card.className = 'photo-card center';
+        } else {
+            // Next image
+            imageIndex = currentBedroomSlide === bedroomImages.length - 1 ? 0 : currentBedroomSlide + 1;
+            card.className = 'photo-card side';
+        }
+        
+        console.log(`Bedroom Card ${i}: imageIndex ${imageIndex}, src: ${bedroomImages[imageIndex]}`);
+        img.src = bedroomImages[imageIndex];
+        img.alt = `Bedroom Photo ${imageIndex + 1}`;
+    }
+}
+
 function updateAirbnbCardSlider() {
     console.log('Updating airbnb card slider - currentAirbnbSlide:', currentAirbnbSlide, 'total images:', airbnbImages.length);
     
@@ -668,15 +801,15 @@ function updateAirbnbCardSlider() {
         if (i === 0) {
             // Previous image
             imageIndex = currentAirbnbSlide === 0 ? airbnbImages.length - 1 : currentAirbnbSlide - 1;
-            card.className = 'airbnb-photo-card side';
+            card.className = 'photo-card side';
         } else if (i === 1) {
             // Current image (center)
             imageIndex = currentAirbnbSlide;
-            card.className = 'airbnb-photo-card center';
+            card.className = 'photo-card center';
         } else {
             // Next image
             imageIndex = currentAirbnbSlide === airbnbImages.length - 1 ? 0 : currentAirbnbSlide + 1;
-            card.className = 'airbnb-photo-card side';
+            card.className = 'photo-card side';
         }
         
         console.log(`Airbnb Card ${i}: imageIndex ${imageIndex}, src: ${airbnbImages[imageIndex]}`);
@@ -733,6 +866,66 @@ function addTouchSupport(element) {
             } else {
                 // Swiped right - go to previous
                 moveCardSlider(-1);
+            }
+        }
+        
+        // Reset values
+        startX = 0;
+        startY = 0;
+        endX = 0;
+        endY = 0;
+        isScrolling = false;
+    }, { passive: true });
+}
+
+// Touch/Swipe Support for Bedroom Gallery
+function addBedroomTouchSupport(element) {
+    let startX = 0;
+    let startY = 0;
+    let endX = 0;
+    let endY = 0;
+    let isScrolling = false;
+    
+    element.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isScrolling = false;
+    }, { passive: true });
+    
+    element.addEventListener('touchmove', function(e) {
+        if (!startX || !startY) return;
+        
+        endX = e.touches[0].clientX;
+        endY = e.touches[0].clientY;
+        
+        const diffX = Math.abs(startX - endX);
+        const diffY = Math.abs(startY - endY);
+        
+        // Determine if user is scrolling vertically
+        if (diffY > diffX && diffY > 10) {
+            isScrolling = true;
+        }
+        
+        // Prevent default only for horizontal swipes
+        if (!isScrolling && diffX > 10) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+    
+    element.addEventListener('touchend', function(e) {
+        if (!startX || !startY || isScrolling) return;
+        
+        const diffX = startX - endX;
+        const diffY = Math.abs(startY - endY);
+        
+        // Only trigger swipe if horizontal movement is greater than vertical
+        if (Math.abs(diffX) > diffY && Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+                // Swiped left - go to next
+                moveBedroomSlider(1);
+            } else {
+                // Swiped right - go to previous
+                moveBedroomSlider(-1);
             }
         }
         
@@ -810,9 +1003,9 @@ function addToCalendar() {
     const eventDetails = {
         title: currentLanguage === 'en' ? 'Kellington & Laura Wedding Weekend' : 'Fim de Semana do Casamento Kellington & Laura',
         description: currentLanguage === 'en' 
-            ? 'Join us for a beautiful wedding weekend celebration at our Airbnb retreat in Seminole, FL!'
-            : 'Junte-se a nós para um lindo fim de semana de celebração de casamento em nosso retiro Airbnb em Seminole, FL!',
-        location: '9551 90th Ave, Seminole, FL 33777',
+            ? 'Join us for a beautiful wedding weekend celebration at an estate retreat near Orlando, FL!'
+            : 'Junte-se a nós para um lindo fim de semana de celebração de casamento em uma propriedade perto de Orlando, FL!',
+        location: '11450 Nellie Oaks Bend, Clermont, FL 34711',
         startDate: '2026-04-24T16:00:00',
         endDate: '2026-04-27T10:00:00'
     };
@@ -931,7 +1124,7 @@ function closeCalendarModal() {
 
 // Navigation functionality
 function openNavigation() {
-    const address = '9551 90th Ave, Seminole, FL 33777';
+    const address = '11450 Nellie Oaks Bend, Clermont, FL 34711';
     const encodedAddress = encodeURIComponent(address);
     
     // Detect device/platform

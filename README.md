@@ -20,7 +20,7 @@ A beautiful, bilingual (English/Portuguese) wedding website inspired by Florida'
 
 - **Couple**: Kellington & Laura
 - **Date**: April 24-27, 2026 (Ceremony on April 25th)
-- **Location**: 9551 90th Ave, Seminole, FL 33777, USA
+- **Location**: 11450 Nellie Oaks Bend, Clermont, FL 34711, USA
 - **Style**: Non-traditional weekend celebration at an Airbnb
 
 ## File Structure
