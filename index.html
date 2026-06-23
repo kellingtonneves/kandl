@@ -83,7 +83,7 @@
         <div class="nav-container">
             <div class="nav-left">
                 <div class="nav-brand">
-                    <img src="images/stamp/img2.png" alt="K & L" class="nav-logo" id="adminLogo" onclick="handleLogoClick()">
+                    <img src="images/stamp/img2.png" alt="K &amp; L" class="nav-logo" id="adminLogo">
                 </div>
                 <div class="nav-menu" id="navMenu">
                     <a href="#home" class="nav-link" data-en="Home" data-pt="Início">Home</a>
@@ -482,7 +482,7 @@
         </div>
     </section>
 
-    <!-- Fun RSVP Section -->
+    <!-- RSVP Section (archived) -->
     <section id="rsvp" class="fun-rsvp-section">
         <div class="hero-background">
             <img src="images/background/3.webp" alt="Night Pool" class="hero-bg-image">
@@ -490,131 +490,12 @@
         </div>
         <div class="container">
             <div class="section-header">
-                <h2 data-en="Are You Coming?" data-pt="Você Vem?">Are You Coming?</h2>
+                <h2>We Got Married!</h2>
                 <div class="section-divider"></div>
             </div>
-            <div class="fun-rsvp-content">
-                <p class="fun-intro" data-en="Look, we know you want to be there. We’ve got an open bar, a pool, and we promise not to make you sit through boring speeches. So… are you in? I know you can’t say no. Seriously, try it." data-pt="Olha, a gente sabe que você não vai perder essa. Vai ter open bar, piscina, e prometemos não te fazer aguentar discursos chatos. Então… bora? Eu sei que você não consegue dizer não. Sério, tenta ai.">
-                    Look, we know you want to be there. We’ve got an open bar, a pool, and we promise not to make you sit through boring speeches. So… are you in? I know you can’t say no. Seriously, try it.
-                </p>
-                
-                <div class="fun-checkboxes-container">
-                    <div class="checkbox-option">
-                        <input type="checkbox" id="yesCheckbox" class="custom-checkbox" onchange="handleYesCheck(this)">
-                        <label for="yesCheckbox" class="checkbox-label yes-label">
-                            <span class="checkmark"></span>
-                            <span class="checkbox-text" data-en="YES! I'll be there! 🎉" data-pt="SIM! Eu vou estar lá! 🎉">YES! I'll be there! 🎉</span>
-                        </label>
-                    </div>
-                    
-                    <div class="checkbox-option moving-option" id="noOption">
-                        <input type="checkbox" id="noCheckbox" class="custom-checkbox" onclick="handleNoCheck(event)">
-                        <label for="noCheckbox" class="checkbox-label no-label">
-                            <span class="checkmark"></span>
-                            <span class="checkbox-text" data-en="I can't make it 😢" data-pt="Não posso ir 😢">I can't make it 😢</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="fun-message" id="funMessage"></div>
-                
-                <!-- RSVP Form -->
-                <div class="rsvp-form-container" id="rsvpForm" style="display: none;">
-                    <button class="rsvp-close-btn" onclick="closeRSVPForm()" data-en="×" data-pt="×">×</button>
-                    <h3 data-en="Tell us more!" data-pt="Conte-nos mais!">Tell us more!</h3>
-                    <form id="rsvpFormData" class="rsvp-form">
-                        <div class="form-group">
-                            <label for="guestNames" data-en="Name(s)" data-pt="Nome(s)">Name(s)</label>
-                            <input type="text" id="guestNames" name="guestNames" required 
-                                   data-placeholder-en="Your name(s)" 
-                                   data-placeholder-pt="Seu(s) nome(s)"
-                                   placeholder="Your name(s)">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="partySize" data-en="Total people attending in your party" data-pt="Total de pessoas em seu grupo">Total people attending in your party</label>
-                            <select id="partySize" name="partySize" required>
-                                <option value="" data-en="Select number" data-pt="Selecione o número">Select number</option>
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="5">5</option>
-                                <option value="6+">6+</option>
-                            </select>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="accommodation" data-en="Where will you be staying?" data-pt="Onde você ficará hospedado?">Where will you be staying?</label>
-                            <select id="accommodation" name="accommodation" required>
-                                <option value="" data-en="Select accommodation" data-pt="Selecione hospedagem">Select accommodation</option>
-                                <option value="chateau-estate" data-en="Staying at Lake Louisa Chateau with everyone" data-pt="Ficarei no Lake Louisa Chateau com todos">Staying at Lake Louisa Chateau with everyone</option>
-                                <option value="own-arrangements" data-en="Making my own sleeping arrangements" data-pt="Eu terei meu próprio local de hospedagem">Making my own sleeping arrangements</option>
-                            </select>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="foodPreferences" data-en="Food preferences or dietary restrictions" data-pt="Preferências alimentares ou restrições dietéticas">Food preferences or dietary restrictions</label>
-                            <textarea id="foodPreferences" name="foodPreferences" rows="3"
-                                      data-placeholder-en="e.g., vegetarian, gluten-free, allergic to pineapple?"
-                                      data-placeholder-pt="ex: vegetariano, sem glúten, alérgico a abacaxi?"
-                                      placeholder="e.g., vegetarian, gluten-free, allergic to pineapple?"></textarea>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="additionalNotes" data-en="Anything we should know?" data-pt="Algo que devemos saber?">Anything we should know?</label>
-                            <textarea id="additionalNotes" name="additionalNotes" rows="3"
-                                      data-placeholder-en="Accessibility needs, baby nap schedules, deep love of karaoke, etc."
-                                      data-placeholder-pt="Necessidades de acessibilidade, horários de soneca do bebê, amor profundo por karaokê, etc."
-                                      placeholder="Accessibility needs, baby nap schedules, deep love of karaoke, etc."></textarea>
-                        </div>
-                        
-                        <button type="submit" class="rsvp-submit-btn" data-en="Submit RSVP" data-pt="Enviar Confirmação">Submit RSVP</button>
-                    </form>
-                </div>
-
-                <!-- Not Going Form -->
-                <div class="rsvp-form-container" id="notGoingForm" style="display: none;">
-                    <button class="rsvp-close-btn" onclick="closeNotGoingForm()" data-en="×" data-pt="×">×</button>
-                    <h3 data-en="We'll miss you! 😢" data-pt="Sentiremos sua falta! 😢">We'll miss you! 😢</h3>
-                    <form id="notGoingFormData" class="rsvp-form">
-                        <div class="form-group">
-                            <label for="notGoingNames" data-en="Name(s)" data-pt="Nome(s)">Name(s)</label>
-                            <input type="text" id="notGoingNames" name="guestNames" required 
-                                   data-placeholder-en="Your name(s)" 
-                                   data-placeholder-pt="Seu(s) nome(s)"
-                                   placeholder="Your name(s)">
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="notGoingReason" data-en="Mind sharing why you can't make it? (Optional)" data-pt="Quer compartilhar por que não pode vir? (Opcional)">Mind sharing why you can't make it? (Optional)</label>
-                            <textarea id="notGoingReason" name="reason" rows="3"
-                                      data-placeholder-en="Prior commitment, travel issues, etc. (completely optional!)"
-                                      data-placeholder-pt="Compromisso anterior, problemas de viagem, etc. (completamente opcional!)"
-                                      placeholder="Prior commitment, travel issues, etc. (completely optional!)"></textarea>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label for="notGoingMessage" data-en="Send us a message! ❤️" data-pt="Manda um alô pra gente! ❤️">Send us a message! ❤️</label>
-                            <textarea id="notGoingMessage" name="message" rows="3"
-                                      data-placeholder-en="Congratulations, best wishes, funny memory, etc."
-                                      data-placeholder-pt="Vale tudo: parabéns, felicidades, piadas ruins, etc."
-                                      placeholder="Congratulations, best wishes, funny memory, etc."></textarea>
-                        </div>
-                        
-                        <button type="submit" class="rsvp-submit-btn" data-en="Send Response" data-pt="Enviar Resposta">Send Response</button>
-                    </form>
-                </div>
-                
-                <div class="contact-info" id="contactInfo" style="display: none;">
-                    <h3 data-en="Awesome! Here's what you need to know:" data-pt="Incrível! Aqui está o que você precisa saber:">Awesome! Here's what you need to know:</h3>
-                    <div class="contact-details">
-                        <p data-en="📱 WhatsApp us for more details" data-pt="📱 Nos chame no WhatsApp para mais detalhes">📱 WhatsApp us for more details</p>
-                        <p data-en="📧 Or email us at: kellington.laura.wedding@gmail.com" data-pt="📧 Ou nos envie um email: kellington.laura.wedding@gmail.com">📧 Or email us at: kellington.laura.wedding@gmail.com</p>
-                        <p class="fun-note" data-en="(Seriously, we're so excited you're coming!)" data-pt="(Sério, estamos muito animados que você vem!)">(Seriously, we're so excited you're coming!)</p>
-                    </div>
-                </div>
-            </div>
+            <section class="archive-notice">
+                <p>This event has already taken place — thank you for celebrating with us.</p>
+            </section>
         </div>
     </section>
 
@@ -663,21 +544,9 @@
                 <div class="spotify-container">
                     <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/4vxhfnySAcClKlxsZT1neV?utm_source=generator" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
                 </div>
-                <div class="dance-question">
-                    <h3 data-en="What song will get you on the dance floor?" data-pt="Qual música vai te fazer dançar?">What song will get you on the dance floor?</h3>
-                    <div class="song-input-container">
-                        <div class="name-input-wrapper">
-                            <input type="text" id="guestName" class="name-input" placeholder="Your name" data-en="Your name" data-pt="Seu nome" autocomplete="off" required>
-                        </div>
-                        <div class="autocomplete-wrapper">
-                            <input type="text" id="songRequest" class="song-input" placeholder="Your dance floor anthem..." data-en="Your dance floor anthem..." data-pt="Sua música para dançar..." autocomplete="off">
-                            <div id="songSuggestions" class="song-suggestions"></div>
-                        </div>
-                        <button type="button" class="song-submit-btn" onclick="submitSongRequest()">
-                            <span data-en="Send" data-pt="Enviar">Send</span>
-                        </button>
-                    </div>
-                </div>
+                <section class="archive-notice">
+                    <p>This event has already taken place — thank you for celebrating with us.</p>
+                </section>
             </div>
         </div>
     </section>
@@ -718,48 +587,6 @@
             <p class="footer-sub">Kellington & Laura</p>
         </div>
     </footer>
-
-    <!-- Admin Panel -->
-    <div class="admin-panel" id="adminPanel" style="display: none;">
-        <div class="admin-container">
-            <div class="admin-header">
-                <h2>Wedding Admin Panel</h2>
-                <button class="admin-close-btn" onclick="closeAdminPanel()">×</button>
-            </div>
-            
-            <div class="admin-content">
-                <div class="admin-section">
-                    <h3>Music Requests</h3>
-                    <div class="admin-list" id="musicRequestsList">
-                        <p>Loading...</p>
-                    </div>
-                </div>
-                
-                <div class="admin-section">
-                    <h3>Going RSVPs</h3>
-                    <div class="admin-list" id="goingRSVPsList">
-                        <p>Loading...</p>
-                    </div>
-                </div>
-                
-                <div class="admin-section">
-                    <h3>Not Going RSVPs</h3>
-                    <div class="admin-list" id="notGoingRSVPsList">
-                        <p>Loading...</p>
-                    </div>
-                </div>
-                
-                <div class="admin-section">
-                    <h3>Backup Downloads</h3>
-                    <div class="backup-downloads">
-                        <button class="download-btn" onclick="downloadAllBackups()">
-                            📦 Download All Backups (ZIP)
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <script src="script.js"></script>
 </body>
